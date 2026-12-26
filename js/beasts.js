@@ -1,5 +1,5 @@
 // Drawing the animals. Each kind is built here from smooth rounded sections, with legs, neck, head and tail that bend, and shares the town's light and shadow.
-import { COMMON, LIGHT } from './render.js';
+import { COMMON, LIGHT } from './render.js'; import { SOFT } from './figures.js';
 const NP = 12, RAD = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
 /* parts: 0 body, 1 neck, 2 head, 3/4 front left upper/lower, 5/6 front right, 7/8 back left, 9/10 back right, 11 tail */
 const VERT = COMMON + `
@@ -70,6 +70,6 @@ export class Beasts {
   }
   one(q) { const gl = this.gl, b = q.b, m = this.mesh(b.k, b.k === 'sheep' ? +(b.id % 5 === 0) : b.k === 'hen' ? +(b.id % 3 === 0) : 0, b.horn || 0); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); }
   prep() { if (this.p) return; this.p = this.R.prog(VERT, FRAG); this.ps = this.R.prog(VERT, SFRAG); }
-  shadows(common, env) { if (!this.L.length) return; this.prep(); const gl = this.gl, l = a => a[0] * .3 + a[1] * .59 + a[2] * .11, k = .62 * l(env.sun) / (l(env.sun) + l(env.sky)); if (k < .06) return; const u = common(this.ps), s = env.sunDir, z = Math.max(s[2], .28); gl.uniform3f(u.uFlat, s[0] / z, s[1] / z, 1); gl.uniform1f(u.uDark, k); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); for (const q of this.L) { this.bones(u, q); this.one(q); } gl.disable(gl.STENCIL_TEST); }
+  shadows(common, env) { if (!this.L.length) return; this.prep(); const gl = this.gl, l = a => a[0] * .3 + a[1] * .59 + a[2] * .11, k = .62 * l(env.sun) / (l(env.sun) + l(env.sky)); if (k < .06) return; const u = common(this.ps), s = env.sunDir, z = Math.max(s[2], .28); gl.uniform1f(u.uDark, 1 - (1 - k) ** .25); gl.enable(gl.STENCIL_TEST); for (let j = 0; j < 4; j++) { const [a, b] = SOFT[j], bit = 1 << j; gl.uniform3f(u.uFlat, s[0] / z + a * .075, s[1] / z + b * .075, 1); gl.stencilMask(bit); gl.stencilFunc(gl.EQUAL, 0, bit); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INVERT); for (const q of this.L) { this.bones(u, q); this.one(q); } } gl.stencilMask(255); gl.disable(gl.STENCIL_TEST); }
   draw(common) { if (!this.L.length) return; this.prep(); const gl = this.gl, u = common(this.p); gl.uniform3f(u.uFlat, 0, 0, 0); for (const q of this.L) { const t = .88 + (q.b.id * .6180339 % 1) * .24; gl.uniform3f(u.uTint, t, t * (.98 + (q.b.id % 7) * .006), t); this.bones(u, q); this.one(q); } }
 }

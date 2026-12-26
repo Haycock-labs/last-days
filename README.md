@@ -139,6 +139,15 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 
 A controller also works in the menus and while watching: left stick moves the camera, right stick zooms, bumpers switch people, triggers switch zombies, A plays as whoever you are following. Embedded pages can be refused controller access by the browser; the GitHub Pages address is not embedded.
 
+## Lighting
+
+- **HDR and bloom.** The scene is drawn in high dynamic range, and bright things spill light evenly in every direction.
+- **Light in the air.** Sunbeams are worked out by stepping through the air above each pixel and checking the town's own shadow map, so roofs and trees cut them. Street lamps, fires, headlights, muzzle flashes and flares each fill a real volume. The air is clear at midday, hazy when the sun is low, and thick in fog.
+- **Ambient occlusion and contact shadows** where things meet.
+- **Soft shadows** that blur the further they fall.
+
+**Lighting effects** in the main menu switches between Full and Simple. Phones use a lighter version of Full, and a device that still struggles drops to Simple by itself unless you have chosen. The code is in `js/volume.js`.
+
 ## Weapons and aiming
 
 Whatever you carry is in your hands: 14 weapons and tools, each with its own shape (`js/arms3d.js`). Aim and you can walk one way while pointing another. The dotted line shows where the shot will go, and the two lines beside it how far it may stray: hold still and they close up. It turns red when something is in the way of it. Every shot uses a bullet and makes a noise, hit or miss. Bullets pass by living people.
@@ -309,6 +318,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/director.js     automatic camera and planned moves
     js/recorder.js     video recording, framing and captions
     js/arms3d.js       the shape of every weapon and tool
+    js/volume.js       bloom, light in the air, ambient occlusion
     js/wildlife.js     how the animals behave
     js/beasts.js       how the animals are drawn
     js/build.js        foundations, walls, fences, fires and felled trees

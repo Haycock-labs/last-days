@@ -3,13 +3,13 @@ import { RULES, PRESETS, tidy, same, presetOf } from './rules.js';
 const $ = s => document.querySelector(s);
 export class Menu {
   constructor(o) { Object.assign(this, o); this.mode = 'new'; this.fresh = false; // o: rules() -> current choices, town() -> {day, alive} or null, resume, start(rules, fresh), live(rules), sound(toggle) -> bool
-    $('#mgo').onclick = () => this.town() ? this.resume() : this.start(this.pick(), false); $('#mnew').onclick = () => this.sheet('new'); $('#mset').onclick = () => this.sheet(this.town() ? 'live' : 'first'); $('#msnd').onclick = () => { this.sound(true); this.paint(); };
+    $('#mgo').onclick = () => this.town() ? this.resume() : this.start(this.pick(), false); $('#mnew').onclick = () => this.sheet('new'); $('#mset').onclick = () => this.sheet(this.town() ? 'live' : 'first'); $('#msnd').onclick = () => { this.sound(true); this.paint(); }; $('#mfx').onclick = () => { this.fx(true); this.paint(); };
     $('#sx').onclick = () => this.close(); $('#sgo').onclick = () => { if (this.mode === 'live') return this.close(); if (this.mode === 'first') { this.keep(this.q); return this.close(); } $('#setup').hidden = true; this.start(this.q, this.fresh); };
     $('#sbody').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) { const keep = this.q; this.q = tidy(PRESETS[+b.dataset.p][2]); if (this.mode === 'live') for (const r of RULES) if (r.new) this.q[r.k] = keep[r.k]; } else if (b.dataset.who) this.fresh = b.dataset.who === '1'; else this.q = { ...this.q, [b.dataset.k]: +b.dataset.i }; if (this.mode === 'live') this.live(this.q); this.draw(); };
   }
   show() { $('#load').hidden = false; requestAnimationFrame(() => $('#load').classList.remove('gone')); $('#load').classList.add('ready'); this.paint(); }
   hide() { const L = $('#load'); L.classList.add('gone'); setTimeout(() => { if (L.classList.contains('gone')) L.hidden = true; }, 500); }
-  paint() { const t = this.town(), g = $('#mgo'); g.firstChild.data = t ? 'Continue' : 'Start simulation'; g.lastChild.textContent = t ? `Day ${t.day}, ${t.alive} alive` : ''; $('#mnew').hidden = !t; $('#mset').lastChild.textContent = presetOf(t ? this.rules() : this.pick()); $('#msnd').lastChild.textContent = this.sound() ? 'On' : 'Off'; }
+  paint() { const t = this.town(), g = $('#mgo'); g.firstChild.data = t ? 'Continue' : 'Start simulation'; g.lastChild.textContent = t ? `Day ${t.day}, ${t.alive} alive` : ''; $('#mnew').hidden = !t; $('#mset').lastChild.textContent = presetOf(t ? this.rules() : this.pick()); $('#msnd').lastChild.textContent = this.sound() ? 'On' : 'Off'; $('#mfx').lastChild.textContent = this.fx() ? 'Full' : 'Simple, for slower devices'; }
   sheet(mode) { this.mode = mode; this.fresh = false; this.q = { ...(mode === 'live' ? this.rules() : this.pick()) }; $('#setup').hidden = false; $('#setup').classList.toggle('live', mode !== 'new'); this.draw(); $('#sbody').scrollTop = 0; }
   close() { $('#setup').hidden = true; this.paint(); }
   draw() {
