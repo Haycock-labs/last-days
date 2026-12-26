@@ -139,6 +139,27 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 
 A controller also works in the menus and while watching: left stick moves the camera, right stick zooms, bumpers switch people, triggers switch zombies, A plays as whoever you are following. Embedded pages can be refused controller access by the browser; the GitHub Pages address is not embedded.
 
+## Things and cupboards
+
+Stand next to a fridge, cupboard, wardrobe, bathroom cabinet, bedside drawer, desk, bookcase, locker, shop shelf, car boot, garden shed, crate or body and choose **Search**. The first look takes a moment. After that a window opens with the box on one side and your bag on the other, and the game waits while it is open.
+
+- **It is the same food the town lives on.** Meals, water, planks, medicine and weapons in a building are the ones the people there use. Empty a fridge and that household goes hungry; fill it and they eat. When people use things up, they go from the shelves.
+- **Put things back:** anything can be stored in any box, 60 spaces each, or left on the floor.
+- **Taking what is not yours** is stealing if somebody sees. Shops charge until the town falls.
+- **Each thing does its own job:** 15 foods and four drinks with different values, bandages and first aid kits, painkillers, chocolate, paperbacks that calm you, a warm coat, a torch that lights the way and draws the dead, a rucksack with 12 more spaces, and loose rounds that load into the right gun.
+- Your bag holds 20. Weapons go in your hands: one held and three spare.
+
+## Getting people to join you
+
+Once somebody knows what is going on, stand by them and choose **Ask to join you**. There are three ways to put it: give two meals, say you are safer together, or ask for their help. The game shows how likely each is and the main reason, taken from how well they know you, how hungry, scared or lonely they are, what they have at home, whether your doors are boarded and whether you are armed. If they say yes, their household comes too.
+
+- **Bag > People** shows who is with you, how they are, what is in the stores, and lets you give each adult a job or send them away.
+- **Ask them to come with you** and they follow you, fight beside you and eat from your bag when they have to.
+- **Where you live:** your house, any empty building once the town has fallen (**Make this your camp**), or a shelter you built yourself with walls, a door and a ceiling.
+- **People come to the gate.** You let them in or turn them away, and can check them for bites first. If one of your own is bitten, you decide what happens.
+- Let them go hungry or lose people and they stop trusting you. They can vote you out or walk away.
+- You can also ask another group's leader to take you in.
+
 ## Lighting
 
 - **HDR and bloom.** The scene is drawn in high dynamic range, and bright things spill light evenly in every direction.
@@ -323,6 +344,11 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/beasts.js       how the animals are drawn
     js/build.js        foundations, walls, fences, fires and felled trees
     js/hero.js         the person you play: movement, actions, bag, fighting, character creation
+    js/rummage.js      your bag and everything you can open
+    js/lead.js         asking people to join, and what you can tell them to do
+    js/items.js        every item, and what each cupboard holds
+    js/icons.js        the pictures of the items
+    js/band.js         how people weigh up joining, following, camps and requests at the gate
     js/control.js      controller, keyboard, mouse and touch input
     js/playui.js       the play screen, bag, character maker and end screen
     js/clips.js        finds moments and films them, and stores the finished clips
