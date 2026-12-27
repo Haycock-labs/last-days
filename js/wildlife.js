@@ -8,7 +8,7 @@ export const KIND = {
 /* where each lot lives: [kind, how many, x0, y0, x1, y1] */
 const HOMES = [['sheep', 11, 190, 61, 209, 78], ['sheep', 7, 180, 41, 207, 54], ['hen', 6, 150, 63, 161, 73], ['deer', 4, 170, 3, 208, 23], ['deer', 3, 180, 167, 208, 186], ['fox', 1, 170, 3, 208, 23], ['fox', 1, 180, 167, 208, 186],
   ['rabbit', 4, 128, 62, 143, 77], ['rabbit', 3, 131, 4, 160, 22], ['rabbit', 4, 178, 134, 208, 147], ['rabbit', 3, 190, 83, 209, 89], ['rabbit', 3, 131, 166, 168, 184], ['rabbit', 3, 148, 112, 190, 117], ['rabbit', 4, 214, 133, 250, 148], ['rabbit', 3, 272, 165, 314, 185], ['deer', 3, 255, 166, 268, 186], ['sheep', 6, 214, 41, 252, 55], ['fox', 1, 254, 2, 268, 24]];
-class Beast {
+export class Beast {
   constructor(k, g) { const K = KIND[k]; Object.assign(this, { beast: 1, k, g, x: 0, y: 0, z: 0, f: 0, face: R() * 360, hp: K.hp, r: K.r, h: K.h, state: 'graze', t: R() * 12, flee: 0, dist: R() * 9, dead: 0, id: Math.floor(R() * 1e6), sz: ({ deer: .82, fox: .8, sheep: .9 }[k] || .92) + R() * .16, v_: 0, leap: 0, in: 0, wary: 0 }); this.horn = k === 'deer' && R() < .4 ? 1 : 0; }
   look(b) { return Math.atan2(b.y - this.y, b.x - this.x) * 57.2958; }
 }
@@ -30,7 +30,7 @@ export class Wildlife {
   scare(b, from, n = 1) { if (b.dead || b.in) return; const K = KIND[b.k]; b.flee = Math.max(b.flee, (2.2 + R() * 2.5) * n); b.fx = from.x; b.fy = from.y; b.state = 'run'; if (K.herd) for (const q of this.L) if (q !== b && !q.dead && q.g === b.g && !(q.flee > 0) && hyp(q.x - b.x, q.y - b.y) < 9) { q.flee = b.flee * (.7 + R() * .4); q.fx = from.x; q.fy = from.y; q.state = 'run'; } if (R() < .5) this.call(b, .5); }
   call(b, g = .35) { const s = { sheep: 'baa', hen: 'cluck', fox: 'dog', deer: null }[b.k]; if (!s || this.S.min < (this.hush || 0)) return; this.hush = this.S.min + .5; this.S.ob?.sound(s, b, g, b.k === 'sheep' ? 1.6 : 1.1); if (b.flee > 0 && b.k === 'sheep') this.S.ob?.noise(b, 8); }
   hurt(b, d, by) {
-    const S = this.S, K = KIND[b.k]; if (b.dead) return; b.hp -= d; if (b.hp > 0) { this.scare(b, by, 2); b.lame = 1; if (by) b.bleed = by.id; return; } this.die(b, 'hunted'); if (by) { if (by.hero) { S.hero?.say(K.meat ? `You killed a ${K.n}. ${K.meat} meal${K.meat > 1 ? 's' : ''} of meat` : `You killed a ${K.n}`, 'good'); } for (const q of this.L) if (q.g === b.g) q.wary = S.min + 1440; if (K.tame && by.home !== S.farm.home) S.farm.caught(by, 1, K.n === 'hen' ? 'a hen' : 'a sheep'); }
+    const S = this.S, K = KIND[b.k]; if (b.dead) return; b.hp -= d; if (b.hp > 0) { this.scare(b, by, 2); b.lame = 1; if (by) b.bleed = by.id; return; } this.die(b, 'hunted'); if (by) { if (by.hero) { S.heroOf(by)?.say(K.meat ? `You killed a ${K.n}. ${K.meat} meal${K.meat > 1 ? 's' : ''} of meat` : `You killed a ${K.n}`, 'good'); } for (const q of this.L) if (q.g === b.g) q.wary = S.min + 1440; if (K.tame && by.home !== S.farm.home) S.farm.caught(by, 1, K.n === 'hen' ? 'a hen' : 'a sheep'); }
   }
   die(b, how) { b.dead = Math.max(1, Math.round(this.S.min)); b.how = how; b.state = 'dead'; b.meat = how === 'hunted' ? KIND[b.k].meat : 0; b.flee = 0; b.v_ = 0; b.z = 0; b.leap = 0; this.S.ob?.sound(how === 'hunted' ? 'thud' : 'bite', b, .4); this.S.ob?.stain?.(b.x, b.y, b.id % 3); }
   /* everything the animals notice */
