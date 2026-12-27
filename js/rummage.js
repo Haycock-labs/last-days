@@ -1,5 +1,5 @@
 // Your bag and everything you can open: searching furniture, taking things out, putting things in, and what each thing does when you use it.
-import { ARMS, arm } from './arms.js'; import { ITEMS, CATS, WHAT, weight, isArm, move, pack } from './items.js';
+import { ARMS, arm } from './arms.js'; import { kind } from './vehicles.js'; import { ITEMS, CATS, WHAT, weight, isArm, move, pack } from './items.js';
 const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), cap = s => s[0].toUpperCase() + s.slice(1), HOLDS = 60, low = s => s[0].toLowerCase() + s.slice(1);
 const many = (k, n) => n > 1 ? `${ITEMS[k].n} x${n}` : ITEMS[k].n;
 export const Rummage = {
@@ -10,7 +10,7 @@ export const Rummage = {
   give(c, n, k = WHAT[c]) { n = Math.max(0, Math.min(Math.floor(n), this.space(k))); if (n) move(this.p.inv, k, n); return n; },
   /* whose is it, and what would it take? */
   terms(b) {
-    const p = this.p, S = this.S, ob = S.ob, c = ob.crisis; if (['body', 'floor', 'crate'].includes(b.kind) || b.pl === undefined || b.pl < 0) return { k: 'free' }; const P = S.w.places[b.pl], hi = S.w.homes.findIndex(h => h.place === b.pl); if (hi === p.home) return { k: 'mine' }; const live = hi >= 0 && S.P.some(q => q !== p && q.home === hi && !q.off?.dead && !q.off?.left), job = p.job?.w === P.kind;
+    const p = this.p, S = this.S, ob = S.ob, c = ob.crisis; if (b.car !== undefined) { const q = S.traffic.own[b.car]; if (q?.lock && q.home !== p.home && !this.hasKey(b.car)) return { k: 'steal', no: 'Locked' }; } if (['body', 'floor', 'crate'].includes(b.kind) || b.pl === undefined || b.pl < 0) return { k: 'free' }; const P = S.w.places[b.pl], hi = S.w.homes.findIndex(h => h.place === b.pl); if (hi === p.home) return { k: 'mine' }; const live = hi >= 0 && S.P.some(q => q !== p && q.home === hi && !q.off?.dead && !q.off?.left), job = p.job?.w === P.kind;
     if (b.kind === 'car') return { k: live || c < 2 ? 'steal' : 'free' }; if (live) return { k: job ? 'free' : 'steal' }; if (P.kind === 'home' || P.kind === 'farm') return { k: c >= 2 ? 'free' : 'steal' };
     if (P.kind === 'stores') { if (c < 3 && S.open('stores')) return { k: 'buy' }; return c >= 2 ? { k: 'loot' } : { k: 'shut', no: 'Closed. Opens at about 7' }; } if (job || c >= 3 || c >= 2 && !S.P.some(q => q.job?.w === P.kind && !q.off && S.at(q) === b.pl)) return { k: 'free' }; return { k: 'steal' };
   },
@@ -21,6 +21,7 @@ export const Rummage = {
     const p = this.p, ob = this.S.ob, seen = new Set(); let n = 0; for (const b of this.boxes()) { if (seen.has(b.n) || n > 3) continue; seen.add(b.n); n++; const q = ob.boxes[b.id], was = q?.o, body = b.kind === 'body', c = ob.crisis, T = b.terms; if (body && c < 1) continue; const L = was || body || b.kind === 'floor' ? ob.inside(b) : null, items = L?.reduce((a, e) => a + (e[0].startsWith('r:') ? 1 : e[1]), 0);
       add('box' + b.id, b.kind === 'floor' ? 'Look through the things on the floor' : T.k === 'buy' ? `Shop from the ${low(b.n).replace(/^shop /, '')}` : `${was ? 'Open' : 'Search'} the ${b.n}`, () => this.look(b), { v: (body ? 1.7 : b.kind === 'floor' ? 2 : was ? (items ? 1.5 : .4) : T.k === 'mine' ? 2.1 : T.k === 'steal' ? 1.1 : 2.9) , d: b.d, s: was ? items ? `${items} thing${items > 1 ? 's' : ''} inside` : 'empty' : T.k === 'steal' ? 'not yours' : T.k === 'buy' ? `${this.budget()} left to spend today` : undefined, ...(T.no ? { no: T.no } : {}) }); }
   },
+  holds(b) { const c = b.car !== undefined && this.S.traffic.own[b.car]; return c ? kind(c).boot : HOLDS; },
   look(b) {
     const S = this.S, ob = S.ob, q = ob.boxOf(b), go = () => { if (b.pl >= 0) ob.restock(b.pl); q.o = 1; if (b.kind === 'body') { const B = ob.bodies.find(o => o.key === b.id); if (B) S.remember(this.p, `Went through ${B.name}'s pockets`, .3, B.who); } this.open_(b); }; if (q.o || b.terms?.k === 'mine' && b.kind !== 'garden') return go();
     this.job(b.kind === 'body' ? 'Going through their pockets' : `Searching the ${b.n}`, b.terms?.k === 'buy' ? 1 : { car: 2.6, garden: 2.6, stock: 3, files: 3, treat: 2.6 }[b.kind] || 1.9, 'scavenge', go, { face: hyp(b.x - this.p.x, b.y - this.p.y) > .25 ? this.p.look(b) : undefined });
@@ -40,7 +41,7 @@ export const Rummage = {
   why_(b) { const [k] = this.S.ob.inside(b)[0], m = this.charge(b, k, 1); return typeof m === 'string' ? m : 'No room in your bag'; },
   put(b, k, n = 1) {
     const p = this.p, ob = this.S.ob; if (b && b.kind === 'body') b = null; if (isArm(k)) { const a = k.slice(2), held = p.weapon?.k === a; if (!held && !p.spare.includes(a)) return 0; const am = ARMS[a].gun ? held ? p.weapon.ammo : p.ammo_?.[a] ?? 0 : 0; if (!b && !p.f) { this.dropArm(held ? -1 : p.spare.indexOf(a)); return 1; } if (held) { p.weapon = null; if (p.spare.length) { const [x, ...r] = p.spare; this.wield(x, r); } } else p.spare.splice(p.spare.indexOf(a), 1); if (p.ammo_) delete p.ammo_[a]; const to = b ? (k, n) => ob.in_(b, k, n) : (k, n) => ob.lay_(p, k, n); to(k, 1); if (am > 0) to('r:' + a, am); return 1; }
-    n = Math.min(n, p.inv[k] || 0); if (n < 1) return 0; if (b) { const room = Math.floor((HOLDS - ob.room_(b)) / weight(k)); if (room < 1) { this.say(`The ${b.n} is full`, 'bad'); return 0; } n = Math.min(n, room); } if (k === 'plank' && !b && !p.f) ob.spill(p.x + Math.cos(p.face / 57.3) * .7, p.y + Math.sin(p.face / 57.3) * .7, n); else if (b) ob.in_(b, k, n); else ob.lay_(p, k, n); move(p.inv, k, -n); if (k === 'torch' && !p.inv.torch) p.lit = 0; ob.sound('take', p, .25); return n;
+    n = Math.min(n, p.inv[k] || 0); if (n < 1) return 0; if (b) { const room = Math.floor((this.holds(b) - ob.room_(b)) / weight(k)); if (room < 1) { this.say(`The ${b.n} is full`, 'bad'); return 0; } n = Math.min(n, room); } if (k === 'plank' && !b && !p.f) ob.spill(p.x + Math.cos(p.face / 57.3) * .7, p.y + Math.sin(p.face / 57.3) * .7, n); else if (b) ob.in_(b, k, n); else ob.lay_(p, k, n); move(p.inv, k, -n); if (k === 'torch' && !p.inv.torch) p.lit = 0; ob.sound('take', p, .25); return n;
   },
   putAll(b) { const p = this.p; let n = 0; for (const [k, m] of Object.entries(p.inv)) if (ITEMS[k].c) n += this.put(b, k, m); this.say(n ? `Put away ${n} thing${n > 1 ? 's' : ''}` : 'Nothing to put away', n ? 'good' : ''); },
   /* loose rounds go into the gun they fit */

@@ -198,17 +198,27 @@ Sheep and hens at Mill Farm, rabbits in the fields, deer and a fox in each wood.
 
 Stand next to one and choose **Kill** or **Catch**, hit it, shoot it, or run it over. A wounded animal slows down and bleeds. Wild ones are much easier to reach if you hide first. A knife, cleaver or axe is needed to butcher a sheep or deer; hens and rabbits can be done by hand. Killing the farm's animals is stealing if you are seen. Hungry residents may walk out and kill a sheep too. Wild animals slowly come back; the farm's do not. The code is in `js/wildlife.js` and `js/beasts.js`.
 
-## Cars
+## Cars and other vehicles
 
-- **Your own car** starts straight away. **Break into** anybody else's: it takes a while, less for a mechanic, and the alarm may go off.
-- **Stop a moving car** by standing in front of it, then drag the driver out. A weapon helps; otherwise they may drive off. Cars with children in them are left alone.
-- **Driving:** push the way you want to go and the car steers there, with the stick, WASD or your thumb. Run goes faster, hit sounds the horn, hide gets out. It turns round or backs up by itself when it has to.
-- **Petrol** runs down. Siphon it from other cars, or find cans in sheds, boots and the warehouse.
-- **Damage:** crashes hurt the engine and windows. The dead beat on the glass when you stop, and drag you out once it goes. A wrench repairs a dead engine.
-- Hitting the dead at speed puts them down. Living people always jump clear, and remember it.
-- Up to four people who are following you get in too. The boot moves with the car, and a parked car stays where you left it.
+There are 12 kinds you can drive: hatchback, saloon, estate, sports car, 4x4, pickup, van, campervan, police car, ambulance, army truck and tractor (the tractor has no parking place on the map yet). They are drawn in 3D, so they turn smoothly, the wheels roll and steer, the body leans in corners, and dents, cracked glass, blood, rain and snow show on them.
 
-The code is in `js/drive.js`.
+| | Xbox controller | Keyboard | Touch |
+|---|---|---|---|
+| Accelerate | RT | W | Accelerate |
+| Brake, then reverse | LT | S | Brake |
+| Steer | Left stick | A, D | Arrows |
+| Handbrake | X | Space | Handbrake |
+| Horn, or siren in a police car or ambulance | RB | Q | Horn, Siren |
+| Get out | B | C or E | Get out |
+
+- **Weight:** each vehicle has its own mass, power, brakes and grip. Rain, grass, snow and ice make it slide. A truck pushes a hatchback out of the way; a hatchback that hits a truck comes off worst.
+- **Hitting things:** walls, trees and other cars damage the engine and glass, and can hurt you. Parked cars get shoved. Hit a moving car hard enough and the driver gets out and runs.
+- **Hitting people and the dead:** slow bumps push, fast ones kill. Every body takes some of your speed. People who see you coming try to jump clear. Anyone you hit, and anyone who saw it, remembers. Children and other players always get out of the way.
+- **Locked cars:** most are locked. The real key is in a drawer or cupboard in the house the car belongs to, or at the police station, hospital, depot, shop or army camp. The list tells you where.
+- **Picking a lock:** move the pick, then hold turn. The closer the pick is to the right spot, the further the lock turns. Force it and the pick snaps. Lock picks turn up in bathrooms, desks, sheds, storage racks and pockets. Mechanics, police officers and joiners start with some. The town does not stop while you work.
+- Petrol runs down, cans refill or siphon it, and noise draws the dead. People following you get in if there are seats.
+
+The code is in `js/drive.js` (taking and parking cars), `js/motor.js` (how they move and hit things), `js/locks.js`, `js/vehicles.js` (sizes and engines) and `js/wagons.js` (the 3D models).
 
 ## Building
 
@@ -392,7 +402,11 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/volume.js       bloom, light in the air, ambient occlusion
     js/wildlife.js     how the animals behave
     js/beasts.js       how the animals are drawn
-    js/drive.js        taking, driving, crashing and parking cars
+    js/drive.js        taking, starting and parking cars
+    js/motor.js        how cars move, crash and run things over
+    js/locks.js        car keys, locks and the picking game
+    js/vehicles.js     every kind of vehicle: size, weight, engine
+    js/wagons.js       how the vehicles are drawn
     js/build.js        foundations, walls, fences, fires and felled trees
     js/hero.js         the person you play: movement, actions, bag, fighting, character creation
     js/rummage.js      your bag and everything you can open

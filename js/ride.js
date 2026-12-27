@@ -1,8 +1,9 @@
 // Sharing a car: one drives, the others sit in it.
+import { kind } from './vehicles.js';
 const hyp = Math.hypot;
 /* sharing a car */
 export const Ride = {
-  scanCo(add) { const S = this.S; for (const h of S.heroes) { const q = h.p; if (h === this || !q || q.off || q.f !== this.p.f) continue; if (q.wheel && Math.abs(q.wheel.s) < 1 && hyp(q.wheel.x - this.p.x, q.wheel.y - this.p.y) < 3.2) add('seat' + q.id, `Get in with ${q.first}`, () => { this.cancel(); this.p.seat_ = h; this.p.ride = 1; this.p.sneak = 0; S.ob.sound('take', this.p, .5); }, { v: 5 }); } },
+  scanCo(add) { const S = this.S; for (const h of S.heroes) { const q = h.p; if (h === this || !q || q.off || q.f !== this.p.f) continue; if (q.wheel && Math.abs(q.wheel.s) < 1 && hyp(q.wheel.x - this.p.x, q.wheel.y - this.p.y) < 1.4 + kind(q.wheel).L) add('seat' + q.id, `Get in with ${q.first}`, () => { this.cancel(); this.p.seat_ = h; this.p.ride = 1; this.p.sneak = 0; S.ob.sound('take', this.p, .5); }, { v: 5 }); } },
   /* handing things to another player */
   scanMates(add) {
     const p = this.p; for (const h of this.S.heroes) { const q = h.p; if (h === this || !q || q.off || q.f !== p.f || q.wheel || hyp(q.x - p.x, q.y - p.y) > 1.9) continue; const pass = (c, w) => { const k = this.best(c); if (!k || !(p.inv[k] > 0)) return; if (h.space(k) < 1) return this.say(`${q.first} has no room`, 'bad'); p.inv[k]--; if (!p.inv[k]) delete p.inv[k]; h.give('', 1, k); this.S.ob.sound('take', p, .3); this.say(`You gave ${q.first} ${w}`, 'good'); h.say(`${p.first} gave you ${w}`, 'good'); };
