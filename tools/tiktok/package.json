@@ -1,6 +1,6 @@
 {
   "name": "alder-road-tiktok",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Reads the chat of your own TikTok LIVE and passes the votes to The Alder Road Outbreak on the same computer",
   "type": "module",

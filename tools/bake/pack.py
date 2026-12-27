@@ -33,7 +33,7 @@ def statics():
         for sp in pickle.load(open(f'../out/{f}.pkl','rb')):
             if only and sp['name'] not in only: continue
             A=sp['a']; ys,xs=np.nonzero(A); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; c=np.s_[y0:y1,x0:x1]; q={k:sp[k][c] for k in('a','rgb','nv','d','m')}
-            dm,dM=float(q['d'][q['a']].min()),float(q['d'][q['a']].max()); dM=max(dM,dm+.05); col,aux=to8(q,.45); aux[...,2]=(np.clip((q['d']-dm)/(dM-dm),0,1)*255).round(); S.append((sp['name'],bleed(col),aux,sp['ox']-x0,sp['oy']-y0,dm,dM))
+            dm,dM=float(q['d'][q['a']].min()),float(q['d'][q['a']].max()); dM=max(dM,dm+.05); col,aux=to8(q,.45); aux[...,2]=(np.clip((q['d']-dm)/(dM-dm),0,1)*255).round(); S.append((sp['name'],bleed(col),bleed(np.dstack([aux,col[...,3]]))[...,:3],sp['ox']-x0,sp['oy']-y0,dm,dM))
     for d in pickle.load(open('../out/flat.pkl','rb'))['decals']: im=d['img']; S.append((d['name'],bleed(im),None,d['ox'],d['oy'],0,0))
     print('static area',sum(s[1].shape[0]*s[1].shape[1] for s in S)/1e6)
     rects=[s[1].shape[1::-1] for s in S]; best=None

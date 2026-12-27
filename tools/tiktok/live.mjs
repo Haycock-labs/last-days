@@ -6,6 +6,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { spawn } from 'node:child_process';
+import { appendFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
@@ -14,7 +15,10 @@ const PORT = 8317, HERE = path.dirname(fileURLToPath(import.meta.url)), CONFIG =
 const GAME = 'https://nextgenlabsuk.github.io/last-days/', LOCAL = process.env.GAME_DIR ? path.resolve(process.env.GAME_DIR) : ''; // GAME_DIR: use a copy of the game on this computer
 const ALLOWED = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`, 'https://nextgenlabsuk.github.io']), HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.zip': 'application/zip' };
-const say = t => console.log(`${new Date().toTimeString().slice(0, 8)}  ${t}`);
+const LOG = path.join(HERE, 'helper-log.txt'), keep = t => { try { appendFileSync(LOG, t + '\n'); } catch { } };
+const say = t => { const l = `${new Date().toTimeString().slice(0, 8)}  ${t}`; console.log(l); keep(l); };
+/* the technical detail goes in helper-log.txt, not on the screen */
+const note = e => { keep(`    ${e?.name || ''} ${String(e?.message || e?.info || e).slice(0, 400)}`); for (const q of e?.requestErrs || e?.exception?.requestErrs || []) keep(`      ${q?.name || ''} ${String(q?.message || q).slice(0, 300)}`); };
 
 /* ---- your TikTok name, remembered in config.json */
 const tidy = s => String(s || '').trim().replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/i, '').replace(/^@/, '').split(/[/?\s]/)[0];
@@ -44,31 +48,46 @@ const salt = randomBytes(16), code = id => createHash('sha256').update(salt).upd
 const chat = (id, text) => { const m = String(text || '').trim().slice(0, 60); if (id && m) send({ t: 'chat', u: code(id), m }); };
 
 /* ---- TikTok */
-const wait = s => new Promise(r => setTimeout(r, s * 1000));
+let wake = null, room = ''; const wait = s => new Promise(r => { const t = setTimeout(r, s * 1000); wake = () => { clearTimeout(t); r(); }; });
+/* the number TikTok gives a LIVE. It is in the link you get from Share, and in the page of the LIVE */
+const inLink = u => (String(u).match(/\/live\/(\d{15,22})/) || String(u).match(/room_?id=(\d{15,22})/i) || String(u).match(/^\s*(\d{15,22})\s*$/) || [])[1] || '';
+export async function fromPaste(t) {
+  t = String(t).trim(); const id = inLink(t); if (id) return id; let u; try { u = new URL(t); } catch { return ''; } if (u.protocol !== 'https:' || !/(^|\.)tiktok\.com$/i.test(u.hostname)) return '';
+  try { const r = await fetch(u, { redirect: 'follow' }), a = inLink(r.url); if (a) return a; return inPage(await r.text()); } catch { return ''; }
+}
+export const inPage = h => (String(h).match(/"roomId"\s*:\s*"(\d{15,22})"/) || String(h).match(/room_id=(\d{15,22})/) || [])[1] || '';
+async function byName(name) { try { const r = await fetch(`https://www.tiktok.com/@${encodeURIComponent(name)}/live`); return r.ok ? inPage(await r.text()) : ''; } catch { return ''; } }
+/* paste a link into the window at any time */
+function pasting() {
+  if (!process.stdin.isTTY && !process.env.PIPE) return; const rl = createInterface({ input: process.stdin }); rl.on('line', async t => { if (!t.trim()) return; const id = await fromPaste(t); if (!id) { say('That is not a link to a LIVE. In TikTok, open your LIVE, press Share, then Copy link.'); return; } room = id; say(`Got it. Trying LIVE number ${id}.`); wake?.(); });
+}
 async function listen(name) {
-  const { TikTokLiveConnection } = await import('tiktok-live-connector'); let gap = 30, heard = 0;
+  const { TikTokLiveConnection } = await import('tiktok-live-connector'); let gap = 30, heard = 0, told = 0;
   for (; ;) {
-    const c = new TikTokLiveConnection(name, { processInitialData: false, ...(process.env.SIGN_API_KEY ? { signApiKey: process.env.SIGN_API_KEY } : {}) }); let pause = gap, end; const over = new Promise(r => end = r);
-    c.on('chat', d => { if (!heard++) say('The first message has arrived.'); chat(d.user?.userId || d.user?.uniqueId, d.comment); }); c.on('streamEnd', () => end('Your LIVE has ended.')); c.on('disconnected', () => end('The connection to TikTok dropped.')); c.on('error', e => { if (process.env.DEBUG) console.error(e); });
-    try { await c.connect(); say(`Connected. Reading the chat of @${name}.`); tell('live', `Votes are open to everyone watching @${name}`); gap = 30; const why = await over; say(why); tell('waiting', why); pause = 10; }
-    catch (e) {
-      const n = e?.name || e?.constructor?.name || '', t = `${n} ${e?.message || e}`; if (process.env.DEBUG) console.error(e);
-      if (n === 'UserOfflineError' || /offline|isn't online|not live/i.test(t)) { say(`@${name} is not live yet. Looking again in ${gap} seconds.`); tell('waiting', `@${name} is not live yet`); }
+    const make = known => { const c = new TikTokLiveConnection(name, { processInitialData: false, ...(known ? { fetchRoomInfoOnConnect: false } : {}), ...(process.env.SIGN_API_KEY ? { signApiKey: process.env.SIGN_API_KEY } : {}) }); c.on('chat', d => { if (!heard++) say('The first message has arrived.'); chat(d.user?.userId || d.user?.uniqueId, d.comment); }); c.on('streamEnd', () => { room = ''; end('Your LIVE has ended.'); }); c.on('disconnected', () => end('The connection to TikTok dropped.')); c.on('error', e => note(e)); return c; };
+    let pause = gap, end, c = make(room); const over = new Promise(r => end = r), used = room;
+    try {
+      try { await c.connect(room || undefined); } catch (e) { if (room || !/room ?id/i.test(`${e?.name} ${e?.message}`)) throw e; note(e); const id = await byName(name); if (!id) throw e; say(`Found the LIVE another way. Number ${id}.`); try { c.removeAllListeners(); } catch { } c = make(id); await c.connect(id); }
+      say(`Connected. Reading the chat of @${name}.`); tell('live', `Votes are open to everyone watching @${name}`); gap = 30; const why = await over; say(why); tell('waiting', why); pause = 10;
+    } catch (e) {
+      const n = e?.name || '', t = `${n} ${e?.message || e}`; note(e);
+      if (n === 'UserOfflineError' || /offline|isn't online|not live/i.test(t)) { room = ''; say(`@${name} is not live yet. Looking again in ${gap} seconds.`); tell('waiting', `@${name} is not live yet`); }
       else if (n === 'SignatureRateLimitError' || /rate.?limit|429/i.test(t)) { pause = Math.min(3600, Math.max(gap, Math.ceil(+e.retryAfter / (+e.retryAfter > 1e4 ? 1000 : 1)) || 120)); say(`Too many tries for the free limit. Waiting ${pause} seconds.`); tell('trouble', `Free limit reached. It tries again in ${Math.ceil(pause / 60)} min`); }
-      else if (/room ?id/i.test(t)) { say(`Could not find a LIVE for @${name}. Check the name is right and that you are live. Looking again in ${gap} seconds.`); tell('waiting', `No LIVE found for @${name} yet`); }
+      else if (/room ?id/i.test(t)) { say(`Could not find a LIVE for @${name}. Looking again in ${gap} seconds.`); if (!told++) { console.log('\n  If you ARE live: in TikTok open your LIVE, press Share, Copy link,\n  then paste it here (right-click in this window) and press Enter.\n  If you are not live yet, just wait. This keeps looking.\n'); } tell('waiting', `No LIVE found for @${name} yet. If you are live, paste its link in the helper window`); }
       else { say(`Could not connect: ${String(e?.message || e).split('\n')[0].slice(0, 200)}`); tell('trouble', 'TikTok did not answer. It keeps trying'); }
       gap = Math.min(120, gap * 1.5 | 0);
     }
-    try { c.removeAllListeners(); c.on('error', () => { }); await c.disconnect(); } catch { } await wait(pause);
+    try { c.removeAllListeners(); c.on('error', () => { }); await c.disconnect(); } catch { } if (room === used || !room) await wait(pause);
   }
 }
 /* made-up viewers, for checking the connection only. The game is told so. Start with: node live.mjs --pretend */
 function pretend() { state = { t: 'state', s: 'live', m: 'Made-up viewers, for testing. Not a real chat', p: 1 }; send(state); setInterval(() => chat('p' + Math.floor(Math.random() * 40), ['1', '2', '3', 'hello', '2!'][Math.floor(Math.random() * 5)]), 300); }
 
+try { writeFileSync(LOG, `Alder Road TikTok helper 1.1, Node ${process.version}, ${process.platform}\n`); } catch { }
 const fake = process.argv.includes('--pretend'), name = fake ? '' : await whoAmI(), url = `http://127.0.0.1:${PORT}/`;
 server.on('error', e => { console.log(e.code === 'EADDRINUSE' ? 'This is already running in another window. Close that one first.' : e.message); process.exit(1); });
 server.listen(PORT, '127.0.0.1', () => {
   say(`The game is at ${url}`); say('Keep this window open while you stream. Close it to stop.');
   if (!process.env.NO_OPEN) { const [cmd, a] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]]; spawn(cmd, a, { stdio: 'ignore', detached: true }).on('error', () => { }).unref(); }
-  if (fake) pretend(); else listen(name).catch(e => { console.log(e); process.exit(1); });
+  if (fake) return pretend(); pasting(); listen(name).catch(e => { console.log(e); process.exit(1); });
 });
