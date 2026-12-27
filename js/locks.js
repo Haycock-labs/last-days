@@ -1,9 +1,9 @@
 // Locked cars, the keys to them, and picking a lock.
 // Every car with an owner has one real key, kept in one particular drawer or cupboard at the place it belongs to.
-import { KINDS, kind, FLEET } from './vehicles.js'; import { ITEMS } from './items.js';
+import { KINDS, kind, FLEET, FIELD } from './vehicles.js'; import { ITEMS } from './items.js';
 const hyp = Math.hypot, R = Math.random, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), RAD = 1 / 57.2958;
 const COLN = ['red', 'blue', 'white', 'black', 'green', 'cream', 'brown', 'grey'], HOOK = ['dress', 'study', 'read', 'files', 'office', 'reception', 'break', 'snack', 'bed', 'stock', 'server', 'kitchen', 'cook'];
-const LOAD = { police: { 'r:pistol': 12, 'w:baton': 1, torch: 1, band: 2 }, ambul: { band: 6, kit: 3, pills: 3 }, truck: { plank: 12, beans: 10, water: 10, 'r:rifle': 14, band: 3 }, van: { plank: 4, 'w:hammer': 1, torch: 1, pick: 2 } };
+const LOAD = { camper: { beans: 4, water: 4, pasta: 2, torch: 1, pills: 1, coat: 1 }, pickup: { plank: 6, fuel: 1 }, police: { 'r:pistol': 12, 'w:baton': 1, torch: 1, band: 2 }, ambul: { band: 6, kit: 3, pills: 3 }, truck: { plank: 12, beans: 10, water: 10, 'r:rifle': 14, band: 3 }, van: { plank: 4, 'w:hammer': 1, torch: 1, pick: 2 } };
 export const keyOf = i => 'k:' + i;
 export const Locks = {
   frac_(i, k) { return Math.abs(Math.sin((this.S.seed || 1) * 1.3 + i * 78.2 + k * 31.7) * 43758.5) % 1; },
@@ -15,7 +15,7 @@ export const Locks = {
   hideKeys(pl) { this.keyed ??= {}; const T = this.S.traffic; T.own.forEach((c, i) => { if (this.keyed[i] || c.wreck || c.home === undefined && !c.at || this.keyPlace(c) !== pl) return; const F = this.furniture(pl).filter(b => b.kind !== 'car' && b.kind !== 'garden'); if (!F.length) return; const L = HOOK.map(k => F.filter(b => b.kind === k)).filter(l => l.length).slice(0, 4), l = L.length ? L[Math.floor(this.frac_(i, 2) * L.length)] : F, b = l[Math.floor(this.frac_(i, 3) * l.length)]; this.keyed[i] = 1; const q = this.boxOf(b); q.i[keyOf(i)] = 1; }); },
   /* the vehicles that belong to the police, the hospital, the army and the shops */
   fleetLoad() {
-    if (this.fleet || this.S.w.after) return; this.fleet = 1; const S = this.S, T = S.traffic, b = S.w.block[0]; for (const [k, col, x, y, h, fuel, at, lock] of FLEET) { if (this.works.some(o => hyp((o.x ?? 0) - x, (o.y ?? 0) - y) < 4) || S.P.some(p => !p.off && !p.f && hyp(p.x - x, p.y - y) < 2.4)) continue; const c = { kind: k, col, x, y, h, own: 1, s: 0, path: null, px: x, py: y, side: 1, lost: 1, gone: false, fuel, at, lock }; T.own.push(c); const i = T.own.length - 1; this.carFill(c, i); c.hp = .7 + R() * .3; c.glass = 1; this.parkUp(c); if (LOAD[k]) this.boxes['k' + i] = { i: { ...LOAD[k] }, o: 1, g: 1 }; }
+    if (this.fleet > 1 || this.S.w.after) return; const more = this.fleet ? FIELD : [...FLEET, ...FIELD]; this.fleet = 2; this.stash?.push({ at: -1, x: 386, y: 76, f: 0, n: 'Under the straw at the field yard', items: ['shotgun', 'fork'], guns: 1 }, { at: -1, x: 380.6, y: 139.4, f: 0, n: "A poacher's bag in the copse by the river", items: ['rifle', 'knife'], guns: 1 }); const S = this.S, T = S.traffic, b = S.w.block[0]; for (const [k, col, x, y, h, fuel, at, lock] of more) { if (this.works.some(o => hyp((o.x ?? 0) - x, (o.y ?? 0) - y) < 4) || S.P.some(p => !p.off && !p.f && hyp(p.x - x, p.y - y) < 2.4)) continue; const c = { kind: k, col, x, y, h, own: 1, s: 0, path: null, px: x, py: y, side: 1, lost: 1, gone: false, fuel, at, lock }; T.own.push(c); const i = T.own.length - 1; this.carFill(c, i); c.hp = .7 + R() * .3; c.glass = 1; this.parkUp(c); if (LOAD[k]) this.boxes['k' + i] = { i: { ...LOAD[k] }, o: 1, g: 1 }; }
   }
 };
 export const Picker = {

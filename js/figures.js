@@ -18,7 +18,7 @@ void main(){
   vec3 p=(vec4(q,1.)*B)*uTurn.z, n=vec4(aN.xyz,0.)*B; p.y-=p.z*uLean.x; p.x+=p.z*uLean.y; mat2 T=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x); p.xy=T*p.xy; n.xy=T*n.xy; vN=n;
   if(uFlat.z>0.){ p.xy-=uFlat.xy*max(p.z,0.); p.z=.014; } p+=uPos.xyz; vP=p;
   vec2 s=vec2((p.x-p.y)*64.,(p.x+p.y)*32.-p.z*78.384), c=(s-uCam)*uScale/uView*2.; float D=.61237*(p.x+p.y)+.5*p.z+uPos.w;
-  gl_Position=vec4(c.x,-c.y,1.-2.*(D+20.)/360.,1.);
+  gl_Position=vec4(c.x,-c.y,1.-2.*(D+70.)/600.,1.);
 }`;
 const FRAG = COMMON + LIGHT + `
 uniform float uCutA, uGhost; uniform vec3 uPal[6], uEye; uniform vec4 uKind, uLook, uCoat; uniform vec3 uBase; uniform vec4 uFace; in vec3 vR, vN, vP; in float vAO; flat in int vM; flat in int vL; in vec2 vU; out vec4 o; uniform sampler2DArray uWear;

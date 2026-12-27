@@ -1,6 +1,6 @@
 // Footprints and tyre marks. Everyone who walks through snow leaves a trail, and fresh snow fills it back in.
 import { W, H } from './world.js';
-const K = 10, TW = W * K, TH = H * K; // ten marks to a metre and a bit: enough for a boot print
+const K = 8, TW = W * K, TH = H * K; // ten marks to a metre and a bit: enough for a boot print
 export class Tracks {
   constructor(R) { this.R = R; this.d = new Uint8Array(TW * TH); this.last = new WeakMap(); this.t = 0; this.fill = 0; this.y0 = TH; this.y1 = 0; const gl = R.gl, t = this.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, TW, TH); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); this.up(0, TH); }
   /* where the sky is overhead: snow never lands indoors */

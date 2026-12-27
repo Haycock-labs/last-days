@@ -2,11 +2,11 @@
 // rooms: [id, x0,y0,x1,y1, floor, wall]; doors: [axis,x,y,kind?]; wins/shops: [axis,x,y]; axis h = north edge of tile, v = west edge
 // things: [sprite_rot, x, y]  rot 0 faces south, 1 east, 2 north, 3 west
 import { LINK, addOut } from './outposts.js'; export { LINK };
-export const TOWN = 124, EAST = 212, W = 320, H = 190; // the town is the first 124 m; past that is open country
+export const TOWN = 124, EAST = 212, FARE = 320, W = 480, H = 190; // the town is the first 124 m, then walled farmland to 320, then open fields
 export const ALDER = 29, MILL = 82, WHARF = 153, STN = 61, RW = 6, RIVER = [112, 126], ROADS = [[ALDER, 'Alder Road'], [MILL, 'Mill Lane'], [WHARF, 'Wharf Road']];
 export const sideOf = y => y > 119 ? 1 : 0, roadOf = y => y < 58 ? ALDER : y < 119 ? MILL : WHARF;
 export const COUNTRY = [[ALDER, 'Harrowby Road', 'Harrowby'], [MILL, 'Farm Lane', 'the farms'], [WHARF, 'Kirkfield Road', 'Kirkfield']];
-export const streetOf = (x, y) => { if (x > TOWN + 1) { if (x > LINK - 3 && x < LINK + 9 && y > ALDER && y < WHARF + RW) return y > RIVER[0] - 1 && y < RIVER[1] + 1 ? 'Hallam Bridge' : 'Hallam Lane'; for (const [r, n] of COUNTRY) if (y > r - 3 && y < r + RW + 3) return n; return y > RIVER[0] - 5 && y < RIVER[1] + 5 ? 'the riverbank' : x > 168 && x < EAST && y < 27 ? 'Low Wood' : x > 176 && x < EAST && y > 162 ? 'Carr Wood' : 'the fields'; } if (y >= RIVER[0] - .5 && y <= RIVER[1] + .5) return x < 3 ? 'the footbridge' : 'Station Bridge'; for (const [r, n] of ROADS) if (y > r - 4 && y < r + RW + 4) return n; return y > RIVER[0] - 3 && y < RIVER[1] + 3 ? 'the riverside' : x > STN - 4 && x < STN + RW + 4 ? 'Station Street' : ROADS.find(q => q[0] === roadOf(y))[1]; };
+export const streetOf = (x, y) => { if (x > TOWN + 1) { if (x > LINK - 3 && x < LINK + 9 && y > ALDER && y < WHARF + RW) return y > RIVER[0] - 1 && y < RIVER[1] + 1 ? 'Hallam Bridge' : 'Hallam Lane'; for (const [r, n] of COUNTRY) if (y > r - 3 && y < r + RW + 3) return n; if (x > FARE) return y > RIVER[0] - 5 && y < RIVER[1] + 5 ? 'the riverbank' : 'the open fields'; return y > RIVER[0] - 5 && y < RIVER[1] + 5 ? 'the riverbank' : x > 168 && x < EAST && y < 27 ? 'Low Wood' : x > 176 && x < EAST && y > 162 ? 'Carr Wood' : 'the fields'; } if (y >= RIVER[0] - .5 && y <= RIVER[1] + .5) return x < 3 ? 'the footbridge' : 'Station Bridge'; for (const [r, n] of ROADS) if (y > r - 4 && y < r + RW + 4) return n; return y > RIVER[0] - 3 && y < RIVER[1] + 3 ? 'the riverside' : x > STN - 4 && x < STN + RW + 4 ? 'Station Street' : ROADS.find(q => q[0] === roadOf(y))[1]; };
 // // north/west edge of each 6 m road
 const HOME = {
   A: { w: 10, d: 8, ridge: 'x', stair: [4, 4], front: 'S',

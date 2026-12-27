@@ -200,7 +200,7 @@ Stand next to one and choose **Kill** or **Catch**, hit it, shoot it, or run it 
 
 ## Cars and other vehicles
 
-There are 12 kinds you can drive: hatchback, saloon, estate, sports car, 4x4, pickup, van, campervan, police car, ambulance, army truck and tractor (the tractor has no parking place on the map yet). They are drawn in 3D, so they turn smoothly, the wheels roll and steer, the body leans in corners, and dents, cracked glass, blood, rain and snow show on them.
+There are 12 kinds you can drive: hatchback, saloon, estate, sports car, 4x4, pickup, van, campervan, police car, ambulance, army truck and tractor. They are drawn in 3D, so they turn smoothly, the wheels roll and steer, the body leans in corners, and dents, cracked glass, blood, rain and snow show on them.
 
 | | Xbox controller | Keyboard | Touch |
 |---|---|---|---|
@@ -317,6 +317,12 @@ Seven places to drive to, all of which can be walked into, searched, boarded up 
 - **Barker's Scrapyard:** wrenches and scrap.
 
 When the town finds out what is happening, these places have already gone. The dead inside stand still until something wakes them. Townspeople and groups search them and can move in, by the same rules as anywhere else. Nobody works at them before the outbreak. The layouts and stocks are in `js/outposts.js`, and what happens there is in `js/far.js`.
+
+## The open fields
+
+East of the walled farmland there are 160 metres of open land with no walls: ploughed earth, green crops, stubble with bales, and grazing. Harrowby Road and Kirkfield Road run through it towards towns that do not exist yet, and a farm track joins them with a bridge over the river. There are two tractors, a few abandoned vehicles, sheep, deer and rabbits, straw stacks, and two hidden bags of supplies. More fields carry on past the edge of the map in every direction; you can see them but not walk there.
+
+The fields are laid out in `open()` in `js/world.js`. Towns saved before they existed load normally and get them.
 
 ## Winter
 

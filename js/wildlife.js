@@ -7,7 +7,8 @@ export const KIND = {
   rabbit: { n: 'rabbit', v: .45, run: 5.6, see: 4, dead: 5, hp: .2, meat: 1, r: .18, h: .25 }, deer: { n: 'deer', v: .75, run: 7, see: 9, dead: 10, hp: 1.1, meat: 8, r: .5, h: 1.15, herd: 1 }, fox: { n: 'fox', v: .9, run: 5.6, see: 8, dead: 6, hp: .5, meat: 0, r: .3, h: .45 } };
 /* where each lot lives: [kind, how many, x0, y0, x1, y1] */
 const HOMES = [['sheep', 11, 190, 61, 209, 78], ['sheep', 7, 180, 41, 207, 54], ['hen', 6, 150, 63, 161, 73], ['deer', 4, 170, 3, 208, 23], ['deer', 3, 180, 167, 208, 186], ['fox', 1, 170, 3, 208, 23], ['fox', 1, 180, 167, 208, 186],
-  ['rabbit', 4, 128, 62, 143, 77], ['rabbit', 3, 131, 4, 160, 22], ['rabbit', 4, 178, 134, 208, 147], ['rabbit', 3, 190, 83, 209, 89], ['rabbit', 3, 131, 166, 168, 184], ['rabbit', 3, 148, 112, 190, 117], ['rabbit', 4, 214, 133, 250, 148], ['rabbit', 3, 272, 165, 314, 185], ['deer', 3, 255, 166, 268, 186], ['sheep', 6, 214, 41, 252, 55], ['fox', 1, 254, 2, 268, 24]];
+  ['rabbit', 4, 128, 62, 143, 77], ['rabbit', 3, 131, 4, 160, 22], ['rabbit', 4, 178, 134, 208, 147], ['rabbit', 3, 190, 83, 209, 89], ['rabbit', 3, 131, 166, 168, 184], ['rabbit', 3, 148, 112, 190, 117], ['rabbit', 4, 214, 133, 250, 148], ['rabbit', 3, 272, 165, 314, 185], ['deer', 3, 255, 166, 268, 186], ['sheep', 6, 214, 41, 252, 55], ['fox', 1, 254, 2, 268, 24],
+  ['sheep', 9, 376, 3, 396, 22], ['sheep', 8, 405, 70, 443, 78], ['sheep', 8, 364, 132, 395, 148], ['deer', 5, 405, 164, 435, 188], ['deer', 3, 324, 40, 351, 77], ['rabbit', 4, 330, 92, 390, 107], ['rabbit', 4, 406, 132, 470, 148], ['rabbit', 3, 450, 4, 478, 22], ['fox', 1, 405, 164, 435, 188]];
 export class Beast {
   constructor(k, g) { const K = KIND[k]; Object.assign(this, { beast: 1, k, g, x: 0, y: 0, z: 0, f: 0, face: R() * 360, hp: K.hp, r: K.r, h: K.h, state: 'graze', t: R() * 12, flee: 0, dist: R() * 9, dead: 0, id: Math.floor(R() * 1e6), sz: ({ deer: .82, fox: .8, sheep: .9 }[k] || .92) + R() * .16, v_: 0, leap: 0, in: 0, wary: 0 }); this.horn = k === 'deer' && R() < .4 ? 1 : 0; }
   look(b) { return Math.atan2(b.y - this.y, b.x - this.x) * 57.2958; }
@@ -15,9 +16,9 @@ export class Beast {
 export class Wildlife {
   constructor(S, d) {
     this.S = S; this.L = []; this.told = {}; this.n0 = {}; HOMES.forEach((h, g) => { this.n0[g] = h[1]; });
-    if (d) { this.told = d.told || {}; for (const q of d.L) { const b = new Beast(q[0], q[1]); [, , b.x, b.y, b.face, b.hp, b.dead, b.meat, b.sz, b.id, b.horn, b.how] = q; b.face0 = b.face; if (b.dead) b.state = 'dead'; this.L.push(b); } } else HOMES.forEach(([k, n], g) => { for (let i = 0; i < n; i++) this.born(k, g); });
+    if (d) { this.told = d.told || {}; for (const q of d.L) { const b = new Beast(q[0], q[1]); [, , b.x, b.y, b.face, b.hp, b.dead, b.meat, b.sz, b.id, b.horn, b.how] = q; b.face0 = b.face; if (b.dead) b.state = 'dead'; this.L.push(b); } for (let g = d.n ?? 18; g < HOMES.length; g++) for (let i = 0; i < HOMES[g][1]; i++) this.born(HOMES[g][0], g); } else HOMES.forEach(([k, n], g) => { for (let i = 0; i < n; i++) this.born(k, g); });
   }
-  save() { return { told: this.told, L: this.L.map(b => [b.k, b.g, +b.x.toFixed(1), +b.y.toFixed(1), Math.round(b.face), +b.hp.toFixed(2), b.dead, b.meat, +b.sz.toFixed(2), b.id, b.horn, b.how]) }; }
+  save() { return { told: this.told, n: HOMES.length, L: this.L.map(b => [b.k, b.g, +b.x.toFixed(1), +b.y.toFixed(1), Math.round(b.face), +b.hp.toFixed(2), b.dead, b.meat, +b.sz.toFixed(2), b.id, b.horn, b.how]) }; }
   born(k, g) { const [, , x0, y0, x1, y1] = HOMES[g]; for (let i = 0; i < 60; i++) { const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0); if (!this.ok(x, y, k)) continue; const b = new Beast(k, g); b.x = x; b.y = y; this.L.push(b); return b; } return null; }
   /* open ground, clear of trees, walls and water */
   ok(x, y) { const w = this.S.w; if (x < TOWN - 6 || y < 1 || x > W - 2 || y > MH - 2 || y > RIVER[0] - .6 && y < RIVER[1] + .6) return false; return w.roomAt[0][Math.floor(y) * W + Math.floor(x)] < 0 && !w.block[0][w.cell(x, y, 0)]; }

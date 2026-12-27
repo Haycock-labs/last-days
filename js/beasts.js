@@ -8,7 +8,7 @@ uniform vec3 uB[24]; uniform vec4 uPos; uniform vec3 uTurn, uFlat; uniform vec2 
 vec2 bend(int i, vec2 q){ return vec2(dot(uB[i*2],vec3(q,1.)),dot(uB[i*2+1],vec3(q,1.))); } vec2 spin(int i, vec2 n){ return vec2(dot(uB[i*2].xy,n),dot(uB[i*2+1].xy,n)); }
 void main(){ vR=aP; vC=aC; vH=aN.z; int a=int(aB.x), b=int(aB.y); vec3 p=aP, n=aN; p.xz=mix(bend(a,aP.xz),bend(b,aP.xz),aB.z); n.xz=mix(spin(a,aN.xz),spin(b,aN.xz),aB.z);
   float cr=cos(uRoll.x), sr=sin(uRoll.x); p.yz=vec2(p.y*cr-p.z*sr,p.y*sr+p.z*cr); n.yz=vec2(n.y*cr-n.z*sr,n.y*sr+n.z*cr); p.z+=uRoll.y; p*=uTurn.z; mat2 T=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x); p.xy=T*p.xy; n.xy=T*n.xy; vN=n;
-  if(uFlat.z>0.){ p.xy-=uFlat.xy*max(p.z,0.); p.z=.014; } p+=uPos.xyz; vP=p; vec2 s=vec2((p.x-p.y)*64.,(p.x+p.y)*32.-p.z*78.384), c=(s-uCam)*uScale/uView*2.; float D=.61237*(p.x+p.y)+.5*p.z+uPos.w; gl_Position=vec4(c.x,-c.y,1.-2.*(D+20.)/360.,1.); }`;
+  if(uFlat.z>0.){ p.xy-=uFlat.xy*max(p.z,0.); p.z=.014; } p+=uPos.xyz; vP=p; vec2 s=vec2((p.x-p.y)*64.,(p.x+p.y)*32.-p.z*78.384), c=(s-uCam)*uScale/uView*2.; float D=.61237*(p.x+p.y)+.5*p.z+uPos.w; gl_Position=vec4(c.x,-c.y,1.-2.*(D+70.)/600.,1.); }`;
 const FRAG = COMMON + LIGHT + `
 uniform vec3 uTint; in vec3 vR, vN, vP; in vec4 vC; in float vH; out vec4 o; float n3(vec3 p){ return vn(p.xy+p.z*1.7)*.5+vn(p.yz*1.03+p.x*1.3+9.)*.5; }
 void main(){ vec3 n=normalize(vN); if(dot(n,V)<0.) n=-n; float wool=vC.a, px=length(fwidth(vR)), fine=1.-smoothstep(.006,.022,px); vec3 a=vC.rgb*uTint;
