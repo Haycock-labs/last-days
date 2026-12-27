@@ -177,7 +177,19 @@ Whatever you carry is in your hands: 14 weapons and tools, each with its own sha
 
 Sheep and hens at Mill Farm, rabbits in the fields, deer and a fox in each wood. They graze, keep to their herds, and run from people, loud noises, cars and the dead. Creep up and you get closer. Foxes come out at night and hunt rabbits and hens, and the dead kill whatever they catch.
 
-You can hunt them, and butcher them with a knife, cleaver or axe for meat. Killing the farm's animals is stealing if you are seen. Hungry residents may walk out and kill a sheep too. Wild animals slowly come back; the farm's do not. The code is in `js/wildlife.js` and `js/beasts.js`.
+Stand next to one and choose **Kill** or **Catch**, hit it, shoot it, or run it over. A wounded animal slows down and bleeds. Wild ones are much easier to reach if you hide first. A knife, cleaver or axe is needed to butcher a sheep or deer; hens and rabbits can be done by hand. Killing the farm's animals is stealing if you are seen. Hungry residents may walk out and kill a sheep too. Wild animals slowly come back; the farm's do not. The code is in `js/wildlife.js` and `js/beasts.js`.
+
+## Cars
+
+- **Your own car** starts straight away. **Break into** anybody else's: it takes a while, less for a mechanic, and the alarm may go off.
+- **Stop a moving car** by standing in front of it, then drag the driver out. A weapon helps; otherwise they may drive off. Cars with children in them are left alone.
+- **Driving:** push the way you want to go and the car steers there, with the stick, WASD or your thumb. Run goes faster, hit sounds the horn, hide gets out. It turns round or backs up by itself when it has to.
+- **Petrol** runs down. Siphon it from other cars, or find cans in sheds, boots and the warehouse.
+- **Damage:** crashes hurt the engine and windows. The dead beat on the glass when you stop, and drag you out once it goes. A wrench repairs a dead engine.
+- Hitting the dead at speed puts them down. Living people always jump clear, and remember it.
+- Up to four people who are following you get in too. The boot moves with the car, and a parked car stays where you left it.
+
+The code is in `js/drive.js`.
 
 ## Building
 
@@ -342,6 +354,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/volume.js       bloom, light in the air, ambient occlusion
     js/wildlife.js     how the animals behave
     js/beasts.js       how the animals are drawn
+    js/drive.js        taking, driving, crashing and parking cars
     js/build.js        foundations, walls, fences, fires and felled trees
     js/hero.js         the person you play: movement, actions, bag, fighting, character creation
     js/rummage.js      your bag and everything you can open
@@ -371,7 +384,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     pip install bpy OpenEXR opencv-python-headless pillow rectpack
     cd tools/bake
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
-    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python civic.py && python camp.py && python country.py && python farm.py
+    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python cars16.py && python civic.py && python camp.py && python country.py && python farm.py
     python people.py c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 z0 z1 z2 z3 z4 z5 z6 z7
     # the MakeHuman system clothes, shoes and hair named in wardrobe.py go in tools/bake/mhc/ (npm package makehuman-data has them)
     python wardrobe.py && python people3d.py
