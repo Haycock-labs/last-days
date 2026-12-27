@@ -39,7 +39,7 @@ export const Arrivals = {
   },
   trekked(p) {
     const S = this.S, t = p.trek; if (!t) return; if (t.s === 0) { t.s = 1; t.w = S.min; return; } const M = this.mates(p); if (p !== this.front(M)) return; t.w ??= S.min; if (M.some(q => q.trek.s < t.s || hyp(q.x - p.x, q.y - p.y) > 11) && S.min - t.w < 75) return;
-    if (t.s === 1) { this.choose(p, M); return; } const g = this.groups.find(q => q.id === t.g); if (g && this.members(g).length) this.vet(p, M, g); else this.choose(p, M);
+    if (t.s === 1) { this.choose(p, M); return; } const g = this.groups.find(q => q.id === t.g); if (g && this.members(g).length) { if (this.led(g)) { if (!p.asks) { p.asks = g.id; p.askT = S.min + 240; this.say(`${party(p, M.length)} from ${p.from} ${M.length > 1 ? 'are' : 'is'} at the gate of ${g.n}, asking ${S.P[g.lead].name} to be let in`, 1, g.lead, p.id); } } else this.vet(p, M, g); } else this.choose(p, M);
   },
   /* the one in front decides: knock on somebody's door, or look after ourselves */
   choose(p, M) {
