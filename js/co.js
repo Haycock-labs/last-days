@@ -1,7 +1,7 @@
 // Playing with friends. One browser runs the town; the others send what they want to do and are sent what they can see.
 // The browsers talk straight to each other. PeerJS only introduces them, using the code.
 import { MOVE as FEEL } from './move.js'; import { Hero, dress, kit, blank, PAST, GIFT, LOOKS, BUILDS } from './hero.js'; import { newcomer } from './people.js'; import { Undead, Trooper } from './outbreak.js'; import { Beast } from './wildlife.js'; import { Body } from './nav.js'; import { FH } from './world.js'; import { PIECES } from './build.js'; import { pack, ITEMS } from './items.js'; import { arm, ARMS } from './arms.js';
-const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), num = v => typeof v === 'number' && isFinite(v), r2 = v => Math.round(v * 100) / 100, NEAR = 46, MAX = 3, VERS = 6, STEP = .1, SLOW = 1.5, CH = 14000;
+const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), num = v => typeof v === 'number' && isFinite(v), r2 = v => Math.round(v * 100) / 100, NEAR = 46, MAX = 3, VERS = 7, STEP = .1, SLOW = 1.5, CH = 14000;
 export const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), v => 'BCDFGHJKLMNPQRSTVWXZ'[v % 20]).join(''), tidyCode = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 const ID = c => 'alder-road-outbreak-' + c.toLowerCase();
 /* only a test on this computer can use a different introduction server */
@@ -20,7 +20,7 @@ const BODY = ['x', 'y', 'z', 'f', 'face', 'anim', 'fr', 'flat', 'low', 'bias', '
   p: [...BODY, 'off', 'act', 'swing', 'aiming', 'aimA', 'wind', 'weapon', 'doing', 'chat', 'lie', 'ride', 'home', 'grp', 'fol', 'know', 'age', 'name', 'first', 'last', 'body', 'pal', 'lit', 'sack', 'order', 'asks', 'trek', 'roll', 'inf', 'co', 'load', 'hurt', 'ill', 'mash', 'drv_'], far: ['x', 'y', 'f', 'off', 'home', 'grp', 'doing'],
   z: [...BODY, 'k', 'who', 'name', 'pal', 'age', 'crawl', 'nest', 'stun', 'doing', 'hold', 'shoved'], t: [...BODY, 'body', 'name', 'pal', 'rb', 'swing', 'doing'], r: ['x', 'y', 'z', 'f', 'face', 'anim', 'v', 'k', 'n_', 'pal'],
   b: ['x', 'y', 'z', 'f', 'face', 'k', 'g', 'state', 'dead', 'v_', 'leap', 'in', 'horn', 'sz', 'how', 'face0', 'flee', 'hp', 'meat', 'id'], c: ['x', 'y', 'h', 's', 'kind', 'col', 'gone', 'lost', 'fuel', 'hp', 'glass', 'drv', 'hot', 'wreck', 'path', 'queued', 'hold', 'bolt', 'home', 'px', 'py', 'side', 'd', 'br', 'sk', 'thr', 'st', 'bl', 'si', 'lock', 'at'], o: ['x', 'y', 'd', 'on'],
-  me: ['needs', 'inv', 'spare', 'ammo_', 'kills', 'chill', 'coat', 'past', 'gifts', 'cash_', 'shopd', 'earned', 'since_', 'job', 'no', 'wheel', 'seat_', 'held', 'grab'] };
+  me: ['bed', 'mybed', 'needs', 'inv', 'spare', 'ammo_', 'kills', 'chill', 'coat', 'past', 'gifts', 'cash_', 'shopd', 'earned', 'since_', 'job', 'no', 'wheel', 'seat_', 'held', 'grab'] };
 const point = b => b ? [r2(b.x), r2(b.y)] : 0, LINK_ = { foe: point, tgt: point, hold: b => b ? 1 : 0, stair: b => b ? 1 : 0, path: b => b ? 1 : 0, act: a => a ? { k: a.k, run: a.run ? 1 : 0, on: a.on, work: a.work ? 1 : 0 } : null, off: o => o ? { why: o.why, safe: o.safe, dead: o.dead, left: o.left, ride: o.ride, car: o.car, t: o.t } : null, inf: i => i ? { kind: i.kind, site: i.site, hide: i.hide, fate: i.fate, at: i.at } : null, trek: t => t ? { s: t.s } : null };
 const MOVE = new Set(['x', 'y', 'z', 'face', 'h']);
 const OBKEEP = new Set(['zeds', 'troops', 'boxes', 'cars', 'haul', 'told', 'first', 'news', 'waves', 'grief', 'ward', 'stocked']);
