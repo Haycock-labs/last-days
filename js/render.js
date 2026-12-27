@@ -62,7 +62,7 @@ void main(){
   vec2 e=(uScale>1.05?texture(uAux,vec3(uv,vPage)).rg:a.rg)*2.-1.; n=normalize(R*e.x+U*e.y+V*sqrt(max(0.,1.-dot(e,e))));
   gl_FragDepth=1.-(D+vExt.x+20.)/260.;
   if(m==4){ float g=vn(vec2(vSP.x*.02+vSP.y*.05,vSP.y*.012)); vec3 day=uGlassDay*(.55+.75*smoothstep(.45,.62,g)); vec3 warm=vec3(1.,.70,.36)*vExt.y; o=vec4(day*.55+warm*.62,mix(.42,.72,min(1.,vExt.y*1.4))); return; }
-  float ta=uScale>1.05?texelFetch(uCol,tx,0).a:c.a, t=smoothstep(.72,.8,ta)*(1.-smoothstep(.84,.95,ta)); vec3 alb=mix(c.rgb,c.rgb*vTint.rgb*1.22,t);
+  float ta=uScale>1.05?texelFetch(uCol,tx,0).a:c.a, cr=dot(vTint.rgb,vec3(1.))<2.98&&vTint.a==0.?1.:0., t=mix(smoothstep(.72,.8,ta)*(1.-smoothstep(.84,.95,ta)),1.-smoothstep(.93,.995,ta),cr); vec3 alb=mix(c.rgb,c.rgb*vTint.rgb*1.22,t);
   if(vTint.a>0.&&m==0) alb*=mix(vec3(1.),vTint.rgb,(1.-t)*vTint.a);
   alb=mix(alb,alb*mix(vec3(.82,.80,.74),vec3(1.02),vn(p.xy*1.7+p.z*2.3)),uDecay*.8);
   alb*=1.-uWet*.18*max(n.z,0.);
