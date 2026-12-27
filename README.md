@@ -166,6 +166,9 @@ Once somebody knows what is going on, stand by them and choose **Ask to join you
 - **Light in the air.** Sunbeams are worked out by stepping through the air above each pixel and checking the town's own shadow map, so roofs and trees cut them. Street lamps, fires, headlights, muzzle flashes and flares each fill a real volume. The air is clear at midday, hazy when the sun is low, and thick in fog.
 - **Ambient occlusion and contact shadows** where things meet.
 - **Soft shadows** that blur the further they fall.
+- **Faces.** Jaw, cheeks, nose and chin differ from person to person. Brows and mouth follow how they feel, older people have lines, some have freckles, and heads turn towards what they are watching. Skin, lips, eyes and hair each take the light differently.
+- **Car paint and glass.** Paint has a clear shiny coat, windows reflect sky and rooftops, and dust gathers low on the doors.
+- **Wet roads.** Rain leaves puddles, and roads and pavements mirror the cars, people, lamps and lit windows actually standing there. Only things on the screen can be reflected. Simple lighting leaves the mirrored part out.
 
 **Lighting effects** in the main menu switches between Full and Simple. Phones use a lighter version of Full, and a device that still struggles drops to Simple by itself unless you have chosen. The code is in `js/volume.js`.
 

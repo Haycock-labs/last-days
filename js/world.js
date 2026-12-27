@@ -12,7 +12,7 @@ const FOOT = { sofa: [2, .85], armA: [.95, .85], armB: [.95, .85], coffee: [1, .
   shelf: [2, .84], chiller: [2, .76], produce: [2, .9], till: [.74, 1.84], trolleys: [1.3, .6], bar_: [1, .6], cafec: [1, .6], recep: [1, .6], backbar: [2, .4], stool: [.36, .36], ptable: [.84, .84], pool_: [2.2, 1.2], sdesk: [.64, .44], lockers: [1.2, .44], cabinet: [.5, .58], couch: [1.9, .64], cellbed: [1.9, .72], rack: [2.9, 1], pallet: [1.1, 1.05], workbench: [2, .7], swings: [3, .5], climb: [1.8, 1.8], goal: [3, .4], picnic: [1.8, 1.0], bikes: [1.5, .6], litter: [.5, .5],
   hatch: [4, 1.75, 1.35], saloon: [4.6, 1.78, 1.35], estate: [4.5, 1.78, 1.4], van: [5, 1.95, 1.95], police: [4, 1.75, 1.35], wreckA: [4, 1.75, 1.3], wreckB: [4.6, 1.78, 1.3], bale: [1.2, 1.3, 1.25], tractor: [3.4, 1.9, 1.9], trough: [1.6, .7, .5], logs: [1.7, 1, .9], bus: [10, 2.4, 2.85] };
 const FK = Object.keys(FOOT).sort((a, b) => b.length - a.length), foot = n => { for (const k of FK) if (n.startsWith(k)) return FOOT[k]; return 0; };
-export const CARCOL = [[.42, .13, .12], [.16, .24, .36], [.62, .63, .62], [.17, .18, .19], [.25, .33, .27], [.70, .68, .62], [.45, .38, .27], [.30, .42, .48]];
+export const CARCOL = [[.42, .13, .12], [.16, .24, .36], [.62, .63, .62], [.17, .18, .19], [.25, .33, .27], [.70, .68, .62], [.45, .38, .27], [.30, .42, .48]].map(c => [...c, -1]);
 const DR = [[0, 1], [1, 0], [0, -1], [-1, 0]], ANG = [90, 0, 270, 180]; // front direction per rot
 export class World {
   constructor(atlas, after) {
