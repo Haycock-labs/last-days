@@ -151,7 +151,8 @@ Up to four people can play in one town, over the internet.
 - **The host's browser runs the town.** The others send what they want to do and are sent what is near them. If the host closes the page, the game ends for everybody.
 - **Everything works together:** searching, building, fighting, guns, animals and cars. Friends can sit in a car you are driving, give each other food and water, and patch each other up.
 - **Nothing pauses.** Time only speeds up when everybody is asleep or waiting.
-- **If you drop out,** your character carries on by themselves. Join again from the same browser to take them back.
+- **If you leave or drop out,** your character gets away from any danger and is then safe at home until you come back. They keep everything they carry, do not get hungry, and a bite does not get worse while you are away. If they led a group, they lead it again when they return. Join again from the same browser to take them back, or choose **Join as somebody new** and the old one stays on as an ordinary resident. The host can choose **Let them carry on alone** under Play with friends instead, where they can be hurt or killed.
+- **The host's town remembers everybody.** Friends' characters are saved with it, so it can be closed and opened again another day.
 - **If you die,** you can come back as somebody new.
 - **Connections** go straight from browser to browser. The free PeerJS service introduces them using the code. Some mobile and work networks block this. Players' browsers can see each other's internet address.
 
@@ -362,6 +363,14 @@ The start menu offers Continue, New simulation and Settings, with a copy of the 
 
 Presets: Normal, Slow burn, Nightmare, Dog eat dog, Quiet town (no outbreak). The choices are saved with the town. Every setting changes a number the simulation already uses, listed in `js/rules.js`.
 
+## Your towns
+
+**Your towns** on the start menu keeps up to six towns. Starting a new one puts the old one away instead of replacing it. Each can be renamed, copied, deleted, or saved to a small file that opens on another device.
+
+The town being played is saved every 25 seconds and when the page closes. All six are kept in the browser's own database, on that device only. Clearing browsing data deletes them, and some browsers clear sites that have not been opened for a while, so save the ones you care about to a file. The code is in `js/slots.js`.
+
+*Back to day 1* and *New people* in the More panel still restart the town you are in.
+
 ## Stories and numbers
 
 - **Story**, on a person's card, is everything that has happened to them, day by day, with the people involved linked. It can be copied as text.
@@ -405,6 +414,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
+    js/slots.js        several saved towns, and towns as files
     js/arrivals.js     survivors walking in from Thornley and Kirkfield
     js/hold.js         walls, works, rules, radio and named settlements
     js/hand.js         the things you can set off with Step in

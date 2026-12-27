@@ -64,7 +64,7 @@ export const Exodus = {
   },
   /* ---- cut off in the city when it fell: some set out for home on foot */
   cutOff() {
-    const S = this.S, L = S.rv.out ? S.P.filter(p => p.off && !p.off.dead && !p.off.left && !p.off.ride && p.off.trip === undefined && !p.off.coming && p.age > 15 && R() < .45) : []; if (!L.length) return; for (const p of L) { p.off = { left: 1, until: Infinity, why: 'Cut off out of town' }; p.doing = p.off.why; this.st.left++; this.strand(p); }
+    const S = this.S, L = S.rv.out ? S.P.filter(p => p.off && !p.off.dead && !p.off.left && !p.off.ride && p.off.trip === undefined && !p.off.safe && !p.off.coming && p.age > 15 && R() < .45) : []; if (!L.length) return; for (const p of L) { p.off = { left: 1, until: Infinity, why: 'Cut off out of town' }; p.doing = p.off.why; this.st.left++; this.strand(p); }
     this.say(L.length > 1 ? `The roads and railway into the city are shut. ${L.length} people from the town are cut off there` : `The roads and railway into the city are shut. ${L[0].name} is cut off there`, 1, ...L.slice(0, 6).map(p => p.id));
   },
   strand(p) { const S = this.S, T = S.P.filter(q => q !== p && !q.off && (q.home === p.home || p.partner === q.id || p.kids.includes(q.id))); if (T.length && p.age > 15 && R() < .45 + p.T.brave * .3) p.off.back = Math.floor(S.min + (7 + R() * 52) * 60); },
