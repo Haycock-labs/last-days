@@ -185,6 +185,9 @@ Once somebody knows what is going on, stand by them and choose **Ask to join you
 - **Light in the air.** Sunbeams are worked out by stepping through the air above each pixel and checking the town's own shadow map, so roofs and trees cut them. Street lamps, fires, headlights, muzzle flashes and flares each fill a real volume. The air is clear at midday, hazy when the sun is low, and thick in fog.
 - **Ambient occlusion and contact shadows** where things meet.
 - **Soft shadows** that blur the further they fall.
+- **Lamps have a direction.** Street lamps, rooms and fires light the side of things that faces them.
+- **Sharp scenery.** On computers the buildings, streets and ground are drawn from art with twice the detail. The game starts on the ordinary art and changes over within a few seconds. It is packed in the graphics card's own compressed form to save memory. Phones keep the ordinary art, and so does any computer that cannot hold it. **Scenery** in the main menu turns it off. The code is in `js/hd.js`.
+- **Smooth outlines** where one thing stands in front of another, found from depth so that brickwork stays crisp.
 - **Faces.** Jaw, cheeks, nose and chin differ from person to person. Brows and mouth follow how they feel, older people have lines, some have freckles, and heads turn towards what they are watching. Skin, lips, eyes and hair each take the light differently.
 - **Car paint and glass.** Paint has a clear shiny coat, windows reflect sky and rooftops, and dust gathers low on the doors.
 - **Wet roads.** Rain leaves puddles, and roads and pavements mirror the cars, people, lamps and lit windows actually standing there. Only things on the screen can be reflected. Simple lighting leaves the mirrored part out.
@@ -405,7 +408,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
 
 - Votes choose events (a herd, a food drop, a power cut, fog and so on), who the camera follows, and what kind of town comes next when this one ends. An event is only offered when it can really happen, and the simulation decides what follows from it.
 - **Test buttons** try it without a stream. The picture says TEST while they are in use.
-- **TikTok chat** needs the small free helper in `tools/tiktok/`, because a web page cannot read a TikTok chat itself. Its README has the steps. It is unofficial and can stop working if TikTok changes something.
+- **Count by hand** lets you press 1, 2 or 3 as you read the comments. It works with any site, on any device, with nothing to install.
+- **TikTok chat** needs the small free helper in `tools/tiktok/`, because a web page cannot read a TikTok chat itself. Its README has the steps. It is unofficial, TikTok's terms do not allow automated reading of its pages, and it can stop working if TikTok changes something. If it cannot find your LIVE, paste the link from Share into its window.
 - It normally runs a separate new town, so your own towns are not touched. The tall layout leaves the lower part of the picture clear for TikTok's own chat.
 - One vote for each viewer, and they can change it until time runs out. A tie is settled at random. Under-16s are never offered as someone to follow.
 - It does not work in the copy inside Claude, which cannot connect to other programs.
@@ -492,6 +496,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     python pack.py
 
 `people3d.py` writes the skinned people (`art/people3d.json`). The older sprite versions of people that `people.py` and `pack.py` also make are no longer used.
+
+For the double-detail art, copy `tools/bake` to a second folder, put the files from `tools/bake/hd` over the top, run the same scripts there, then `python packhd.py`. It lines everything up with the ordinary sheets.
 
 Run `node used-sprites.mjs` before `pack.py` if the town uses new sprites.
 

@@ -1,6 +1,13 @@
 @echo off
 cd /d "%~dp0"
 title Alder Road - TikTok chat
+if not exist live.mjs (
+  echo This needs unzipping first.
+  echo Close this, right-click the zip file, choose Extract All,
+  echo then open start.bat in the new folder.
+  pause
+  exit /b 1
+)
 where node >nul 2>nul
 if errorlevel 1 (
   echo Node.js is not installed. It is free. Opening the download page now.
