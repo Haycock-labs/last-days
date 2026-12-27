@@ -396,6 +396,17 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
 - When a town is finished it starts a new one. **Put my town back** returns to the town as it was before.
 - The page has to stay open and in front. If the tab is hidden, that take is dropped.
 
+### Stream mode
+
+**Film > Stream mode** lets people watching a live stream vote on what happens. They type 1, 2 or 3 in the chat.
+
+- Votes choose events (a herd, a food drop, a power cut, fog and so on), who the camera follows, and what kind of town comes next when this one ends. An event is only offered when it can really happen, and the simulation decides what follows from it.
+- **Test buttons** try it without a stream. The picture says TEST while they are in use.
+- **TikTok chat** needs the small free helper in `tools/tiktok/`, because a web page cannot read a TikTok chat itself. Its README has the steps. It is unofficial and can stop working if TikTok changes something.
+- It normally runs a separate new town, so your own towns are not touched. The tall layout leaves the lower part of the picture clear for TikTok's own chat.
+- One vote for each viewer, and they can change it until time runs out. A tie is settled at random. Under-16s are never offered as someone to follow.
+- It does not work in the copy inside Claude, which cannot connect to other programs.
+
 ## Layout
 
     index.html         page and interface
@@ -429,6 +440,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/chronicle.js    the permanent record: events, personal journals, hourly counts
     js/book.js         story, diary and numbers screens
     js/director.js     automatic camera and planned moves
+    js/stream.js       stream mode: votes, events and the line to the chat helper
+    tools/tiktok/      the chat helper (Node.js, AGPL-3.0)
     js/recorder.js     video recording, framing and captions
     js/arms3d.js       the shape of every weapon and tool
     js/volume.js       bloom, light in the air, ambient occlusion
