@@ -5,20 +5,23 @@ import { COMMON, LIGHT } from './render.js'; import { FH } from './world.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), NB = 17, ROWS = 220, RAD = Math.PI / 180;
 const VERT = COMMON + `
 layout(location=0) in vec3 aP; layout(location=1) in float aM; layout(location=2) in vec4 aN; layout(location=3) in uvec4 aB; layout(location=4) in vec4 aW; layout(location=5) in float aL; layout(location=6) in vec2 aU;
-uniform sampler2D uBones; uniform int uRow; uniform vec4 uPos; uniform vec3 uTurn, uEye; uniform vec4 uCoat; uniform vec2 uLean; uniform vec3 uFlat;
+uniform sampler2D uBones; uniform int uRow; uniform vec4 uPos; uniform vec3 uTurn, uEye; uniform vec4 uCoat; uniform vec2 uLean; uniform vec3 uFlat; uniform vec4 uMorph;
 out vec3 vR, vN, vP; out float vAO; flat out int vM; flat out int vL; out vec2 vU;
 mat3x4 bone(uint i){ int x=int(i)*3; return mat3x4(texelFetch(uBones,ivec2(x,uRow),0),texelFetch(uBones,ivec2(x+1,uRow),0),texelFetch(uBones,ivec2(x+2,uRow),0)); }
 void main(){
   vR=aP*4.; vM=int(aM+.5); vL=int(aL+.5); vU=aU; vAO=aN.w*.5+.5; mat3x4 B=bone(aB.x)*aW.x+bone(aB.y)*aW.y+bone(aB.z)*aW.z+bone(aB.w)*aW.w;
   vec3 q=vR; if(uCoat.x>0.&&vM>2&&vM<6){ float hem=uEye.z*uCoat.y; q+=aN.xyz*uCoat.z*smoothstep(hem-.012,hem+.006,vR.z)*(1.+.7*smoothstep(uEye.z*.62,hem,vR.z)); } else if(uCoat.w>0.&&vM==2&&vR.z>uEye.z+.03) q+=aN.xyz*.010;
   if(vM==1&&abs(vR.x)<.50&&vR.z<uEye.z-.22&&vR.z>uEye.z*.52) q-=aN.xyz*.016; // skin stays under the clothes
+  if(vR.z>uEye.z-.15&&abs(vR.x)<.10&&vM<3){ float hs=uMorph.w; vec3 d=(vR-vec3(0.,uEye.y,uEye.z))/hs; float fr=smoothstep(.09,.02,d.y), jw=smoothstep(-.025,-.085,d.z)*smoothstep(-.145,-.115,d.z)*smoothstep(.12,.05,d.y); // everybody has their own jaw, cheeks, nose and chin
+    if(vM==1&&(d.z>.066||(d.y>.075&&d.z>-.03))) q-=aN.xyz*.0045; // the scalp stays under the hair
+    q.x*=1.+uMorph.x*.13*jw+uMorph.y*.09*fr*exp(-pow((d.z+.048)/.026,2.)); float nz=exp(-dot(d.xz-vec2(0.,-.036),d.xz-vec2(0.,-.036))/.00030)*fr; q.x*=1.+uMorph.z*.28*nz; q.y-=(uMorph.z*.0055+uMorph.x*.002)*nz*hs; q.y-=uMorph.x*.006*exp(-dot(d.xz-vec2(0.,-.108),d.xz-vec2(0.,-.108))/.0006)*fr*hs; }
   vec3 p=(vec4(q,1.)*B)*uTurn.z, n=vec4(aN.xyz,0.)*B; p.y-=p.z*uLean.x; p.x+=p.z*uLean.y; mat2 T=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x); p.xy=T*p.xy; n.xy=T*n.xy; vN=n;
   if(uFlat.z>0.){ p.xy-=uFlat.xy*max(p.z,0.); p.z=.014; } p+=uPos.xyz; vP=p;
   vec2 s=vec2((p.x-p.y)*64.,(p.x+p.y)*32.-p.z*78.384), c=(s-uCam)*uScale/uView*2.; float D=.61237*(p.x+p.y)+.5*p.z+uPos.w;
   gl_Position=vec4(c.x,-c.y,1.-2.*(D+20.)/260.,1.);
 }`;
 const FRAG = COMMON + LIGHT + `
-uniform float uCutA, uGhost; uniform vec3 uPal[6], uEye; uniform vec4 uKind, uLook, uCoat; uniform vec3 uBase; in vec3 vR, vN, vP; in float vAO; flat in int vM; flat in int vL; in vec2 vU; out vec4 o; uniform sampler2DArray uWear;
+uniform float uCutA, uGhost; uniform vec3 uPal[6], uEye; uniform vec4 uKind, uLook, uCoat; uniform vec3 uBase; uniform vec4 uFace; in vec3 vR, vN, vP; in float vAO; flat in int vM; flat in int vL; in vec2 vU; out vec4 o; uniform sampler2DArray uWear;
 float n3(vec3 p){ return vn(p.xy+p.z*1.7)*.5+vn(p.yz*1.03+p.x*1.3+9.)*.5; }
 float ell(vec2 d, vec2 r, float s){ return 1.-smoothstep(1.-s,1.+s,length(d/r)); }
 vec3 dead(vec3 s, vec3 p, float seed){ float l=dot(s,vec3(.3,.59,.11)); vec3 c=mix(vec3(l)*vec3(.88,.93,.78),s,.22)*.92; float m=n3(p*9.+seed*3.); c=mix(c,l*vec3(.50,.47,.52),smoothstep(.50,.78,m)*.75); c=mix(c,l*vec3(.78,.74,.42),smoothstep(.50,.25,m)*.35);
@@ -28,8 +31,8 @@ void main(){
   float fade=uKind.w, zed=uKind.x, seed=uKind.y; if(fade<.99){ivec2 q=ivec2(gl_FragCoord.xy)&3; float b=float((q.x*7+q.y*5+(q.x^q.y)*3)&15)/16.; if(b>=fade) discard;}
   if(uLook.w>0.&&vR.z<uLook.w) discard;                                   // under the covers
   vec3 T=vec3(.5,.5,.5); float detail=1.; if(vL<30){ T=texture(uWear,vec3(vU.x,1.-vU.y,float(vL))).rgb; if(vL>10&&T.g<uCutA) discard; detail=T.r*2.; }
-  vec3 n=normalize(vN); if(vL<11){ vec3 d1=dFdx(vP), d2=dFdy(vP); vec2 u1=dFdx(vU), u2=dFdy(vU); vec3 p2=cross(d2,n), p1=cross(n,d1), tt=p2*u1.x+p1*u2.x, bb=p2*u1.y+p1*u2.y; float iv=inversesqrt(max(max(dot(tt,tt),dot(bb,bb)),1e-20)); vec2 q=(T.gb-.502)*2.6; n=normalize(n+tt*iv*q.x+bb*iv*q.y); }
-  if(dot(n,V)<0.) n=-n; float px=length(fwidth(vR)), fine=1.-smoothstep(.004,.014,px); vec3 a; float gloss=0., rough=0.; int m=vM; float hem=uEye.z*uCoat.y, cax=abs(vR.x); bool coat=uCoat.x>0.&&((m>2&&m<6&&vR.z>hem)||(m==1&&cax>.17&&cax<uCoat.x&&vR.z<uEye.z-.16&&vR.z>uEye.z*.5)), hat=uCoat.w>0.&&m==2&&vR.z>uEye.z+.030+.012*step(uEye.y+.05,vR.y);
+  vec3 n=normalize(vN); if(vL>10&&vL<30&&dot(n,V)<0.) n=-n; if(vL<11){ vec3 d1=dFdx(vP), d2=dFdy(vP); vec2 u1=dFdx(vU), u2=dFdy(vU); vec3 p2=cross(d2,n), p1=cross(n,d1), tt=p2*u1.x+p1*u2.x, bb=p2*u1.y+p1*u2.y; float iv=inversesqrt(max(max(dot(tt,tt),dot(bb,bb)),1e-20)); vec2 q=(T.gb-.502)*2.6; n=normalize(n+tt*iv*q.x+bb*iv*q.y); }
+  if(dot(n,V)<0.) n=-n; float px=length(fwidth(vR)), fine=1.-smoothstep(.004,.014,px); vec3 a; float gloss=0., rough=0., skin=0., wetf=0.; int m=vM; float hem=uEye.z*uCoat.y, cax=abs(vR.x); bool coat=uCoat.x>0.&&((m>2&&m<6&&vR.z>hem)||(m==1&&cax>.17&&cax<uCoat.x&&vR.z<uEye.z-.16&&vR.z>uEye.z*.5)), hat=uCoat.w>0.&&m==2&&vR.z>uEye.z+.030+.012*step(uEye.y+.05,vR.y);
   float hs=uLook.z, blot=n3(vR*7.+seed), spots=n3(vR*23.+seed*3.);
   if(hat){ vec3 wool=fract(seed*3.7)<.35?uPal[4]*.9+.03:fract(seed*3.7)<.6?vec3(.30,.09,.08):fract(seed*3.7)<.8?vec3(.10,.15,.22):vec3(.33,.31,.27); float rib=.5+.5*sin(atan(vR.x,vR.y-uEye.y-.09)*46.); a=wool*mix(.9,.72+.42*rib,fine); a*=mix(1.,.80,smoothstep(.034,.028,abs(vR.z-uEye.z-.052)-.0)*step(vR.z,uEye.z+.066)); }
   else if(coat){ a=uPal[4]*.92+.012; float puff=step(.45,fract(seed*4.3)), z=fract(vR.z*13.5), fold2=n3(vec3(vR.xy*11.,vR.z*6.+seed)); if(puff>.5){ float e=min(z,1.-z); a*=mix(.62,1.06,smoothstep(.0,.20,e)); n=normalize(n+U*(z-.5)*.75); gloss=.05; } else a*=mix(1.,.86+.28*vn(vec2(vR.x*300.+vR.y*230.,vR.z*340.)),fine); a*=mix(.84,1.08,fold2);
@@ -37,20 +40,24 @@ void main(){
   else if(uCoat.x>0.&&m==1&&vR.z<uEye.z*.5&&cax<.30){ a=uPal[3]*.45+.012; a*=mix(1.,.85+.3*vn(vec2(vR.x*300.+vR.y*230.,vR.z*340.)),fine); }
   else if(m==1||(m==2&&vL>30&&uEye.y-vR.y>.004&&vR.z<uEye.z)){
     a=uPal[0]*vec3(.90,.865,.84); vec2 d=vec2(abs(vR.x)-uEye.x,vR.z-uEye.z)/hs; float mz=(vR.z-uEye.z)/hs+.0705, ax=abs(vR.x)/hs; bool face=vR.y<uEye.y+.026*hs&&vR.z>uEye.z-.14*hs; float s=.12+px*90.;
-    a=mix(a,dead(uPal[0],vR,seed),smoothstep(.45,.95,zed)); a*=mix(.94,1.05,n3(vR*40.)); 
+    a=mix(a,dead(uPal[0],vR,seed),smoothstep(.45,.95,zed)); a*=mix(.94,1.05,n3(vR*40.)); float mo=uFace.y, sad=max(-mo,0.), ang=max(uFace.w,0.);
     if(face){
-      a=mix(a,a*vec3(1.10,.86,.82),ell(vec2(d.x-.004,d.y+.034),vec2(.021,.018),.8)*.5*(1.-zed));
+      float zz=(vR.z-uEye.z)/hs, old=uFace.x, lv=1.-zed; mz+=mo*ax*ax*9.*step(ax,.04); // the corners of the mouth
+      a=mix(a,a*vec3(1.05,1.02,.90),smoothstep(.02,.06,zz)*.6*lv); float fair=smoothstep(.12,.45,uPal[0].g); a=mix(a,a*vec3(1.10,.88,.85),ell(vec2(ax-.043,zz+.050),vec2(.026,.022),.9)*.42*lv*fair); a=mix(a,a*vec3(1.08,.88,.85),ell(vec2(ax,zz+.040),vec2(.013,.012),.8)*.36*lv*fair);
+      a*=1.-(.10+.30*old)*ell(vec2(ax-.0175-.55*max(.0265-mz,0.),mz-.010),vec2(.0032,.020),.8); a*=1.-.15*old*smoothstep(.0022+px*1.5,.0,abs(fract(zz*95.+.25*sin(vR.x*70.))-.5)/95.)*smoothstep(.034,.044,zz)*smoothstep(.072,.058,zz); a*=1.-.34*old*ell(vec2(ax-.056,zz-.001+.35*(ax-.056)*sin(zz*900.)),vec2(.011,.010),.8)*(.5+.5*sin(zz*1100.)); a*=1.-.22*(old*.8+sad*.6)*ell(vec2(d.x+.002,d.y+.0155),vec2(.017,.0045),.8);
+      a=mix(a,a*vec3(.80,.66,.56),uFace.z*step(.60,vn(vec2(vR.x*330.,vR.z*330.)+seed*9.))*ell(vec2(ax-.022,zz+.036),vec2(.034,.020),.7)*.55*fine*lv);
+      a=mix(a,a*vec3(1.10,.86,.82),ell(vec2(d.x-.004,d.y+.034),vec2(.021,.018),.8)*.22*(1.-zed));
       a*=1.-ell(d-vec2(-.001,.003),vec2(.022,.014)*(1.+.35*zed),.7)*mix(.24,.86,zed); if(zed>.5) a*=1.-.45*ell(vec2(ax-.034,(vR.z-uEye.z)/hs+.038),vec2(.014,.026),.8);
       float open=uLook.y; float lid=ell(d,vec2(.0145,.0062*max(open,.12)),s*1.3); vec3 eye=mix(vec3(.60,.57,.53),vec3(.70,.68,.56),zed); float ir=length((d-vec2(sign(vR.x)*uLook.x*.0045,0.))/vec2(.0066)); 
       eye=mix(eye,mix(uBase,vec3(.80,.82,.74),zed),1.-smoothstep(.85,1.1+px*60.,ir)); eye=mix(eye,vec3(.02),(1.-smoothstep(.38,.55+px*60.,ir))*(1.-zed*.6)); eye+=vec3(.7)*ell(d-vec2(.002,.0028),vec2(.0016),.6)*(1.-zed)*open;
       a=mix(a,open>.3?eye:a*.62,lid); a*=1.-.72*ell(vec2(d.x,d.y-.0060*max(open,.1)+d.x*d.x*18.),vec2(.0168,.0021),.7);
-      float br=ell(vec2(d.x-.001,d.y-.0205+d.x*.12+d.x*d.x*9.),vec2(.0195,.0036),.6); a=mix(a,uPal[1]*.8+a*.12,br*.86);
-      float lip=ell(vec2(ax,mz),vec2(.0235,.0072),.35); a=mix(a,a*mix(vec3(.90,.60,.58),vec3(.55,.42,.42),zed),lip); a*=1.-.55*ell(vec2(ax,mz-.0004),vec2(.021,.0014),.8);
+      float br=ell(vec2(d.x-.001,d.y-.0205+.0022*ang+d.x*(.12+.30*sad-.42*ang)+d.x*d.x*9.),vec2(.0200,uFace.z<0.?.0029:.0040),.6)*mix(1.,.62+.55*vn(vec2(vR.x*900.+vR.z*500.,vR.z*700.)),fine); a=mix(a,min(uPal[1],vec3(.34))*.8+a*.10,br*.88); a*=1.-.30*ang*ell(vec2(ax-.006,zz-.018),vec2(.0022,.010),.8);
+      float lip=ell(vec2(ax,mz),vec2(.0235,.0072),.35); a=mix(a,a*mix(uFace.z<0.?vec3(.86,.46,.46):vec3(.90,.62,.59),vec3(.55,.42,.42),zed),lip); wetf=max(wetf,lip*.55*lv); wetf=max(wetf,lid*open*.9); a*=1.-.55*ell(vec2(ax,mz-.0004),vec2(.021,.0014),.8);
       a*=1.-.55*ell(vec2(ax-.0068,mz-.0265),vec2(.0042,.0026),.7); a*=1.-.16*ell(vec2(ax-.0125,mz-.031),vec2(.004,.010),.8);
       if(uKind.z>0.){ float b=smoothstep(.030,.012,mz)*smoothstep(-.075,-.05,mz)*(1.-lip)*smoothstep(uEye.y+.075,uEye.y+.05,vR.y); a=mix(a,uPal[1]*.9,b*uKind.z*(.45+.5*n3(vR*160.))); }
     }
     if(vR.z<uEye.z-.4&&m==1){ float w=smoothstep(.0,.3,vAO); a*=mix(.84,1.,w); }
-    gloss=mix(.10,.05,zed);
+    gloss=mix(.10,.05,zed); skin=1.-zed;
   } else if(m==2&&vL<30){ float st=n3(vec3(vU*vec2(150.,14.),seed)); a=min(uPal[1],vec3(.62,.60,.56))*(.30+.62*min(detail,1.35))*mix(1.,.72+.56*st,fine); a=mix(a,vec3(dot(a,vec3(.33)))*vec3(.8,.74,.64),.45*zed)*(1.-.35*zed); vec3 h=normalize(V+uSunDir); float t=abs(n.z*.55+(detail-1.)*.35-.34); gloss=(.03+.13*dot(uPal[1],vec3(.33)))*smoothstep(.22,.0,t)*min(detail,1.2)*(1.-.8*zed); rough=1.;
   } else if(m==2){
     float g=atan(vR.x,vR.y-uEye.y-.09)*9.; float st=vn(vec2(g*3.2,vR.z*16.+seed))*.6+vn(vec2(g*9.,vR.z*22.))*.4; a=uPal[1]*mix(.62,1.32,mix(.5,st,fine)); vec3 h=normalize(V+uSunDir); float t=abs(n.z*.6+(st-.5)*.5-.32); gloss=(.03+.20*dot(uPal[1],vec3(.33)))*smoothstep(.30,.0,t); rough=1.;
@@ -74,7 +81,7 @@ void main(){
   if(zed>.05&&m!=1&&m<9) a=a*(1.+.12*zed)+vec3(.024,.021,.017)*zed;
   float ao=mix(.38,1.,smoothstep(.05,.95,vAO))*mix(.72,1.,smoothstep(0.,.35,vP.z-floor(vP.z/2.5+.02)*2.5));
   vec3 q=vec3(uPos2.xy,max(vP.z,uPos2.z+.05)); vec3 c=shade(a*ao,q,n,m==1?.42:.24); float rim=pow(1.-max(dot(n,V),0.),3.); vec4 L=texture(uLight,vec2(q.x/uMap.x,(q.y/uMap.y+step(2.46,q.z))*.5));
-  c+=(uSky*L.a+L.rgb)*rim*.10*ao; vec3 h=normalize(V+uSunDir); c+=(uSunCol*step(.7,L.a)*.7+L.rgb*.6)*gloss*(rough>0.?1.:pow(max(dot(n,h),0.),22.))*ao; o=vec4(c,1.);
+  c+=(uSky*L.a+L.rgb)*rim*.10*ao; vec3 h=normalize(V+uSunDir); if(skin>.01){ float nl=dot(n,uSunDir), sl=uSunDir.z>0.?smoothstep(.75,.95,L.a)*smoothstep(-.1,.4,q.z+.12-texture(uShadow,clamp(q.xy/uMap,.002,.998)).r*10.):0.; c+=a*ao*skin*uSunCol*sl*vec3(.34,.10,.05)*smoothstep(-.45,.05,nl)*smoothstep(.60,.05,nl); float nh=max(dot(n,h),0.), sp=.75+.5*mix(.5,n3(vR*260.),fine); c+=skin*sp*ao*(uSunCol*sl*(pow(nh,14.)*.075+pow(nh,60.)*.10)+(uSky*L.a+L.rgb)*rim*.16); c+=wetf*(uSunCol*sl*pow(nh,90.)*.9+(uSky*L.a*.8+L.rgb*.6)*(.10+.5*pow(max(n.z,0.),6.))); } c+=(uSunCol*step(.7,L.a)*.7+L.rgb*.6)*gloss*(rough>0.?.7*max(dot(n,h),0.):pow(max(dot(n,h),0.),22.))*ao; o=vec4(c,1.);
 }`.replace('uniform vec3 uBase;', 'uniform vec3 uBase, uPos2;');
 const SFRAG = COMMON + LIGHT + `
 uniform sampler2DArray uWear; flat in int vL; in vec2 vU;
@@ -145,10 +152,18 @@ export class Figures {
     const e = Math.exp(-dt * 5.5); s.ox *= e; s.oy *= e; s.oz *= e; let q = ((b.face - s.face) % 360 + 540) % 360 - 180; s.face += nw || gap ? q : q * (1 - Math.exp(-dt * 11)); s.bias += ((b.bias || 0) - s.bias) * (nw || gap ? 1 : 1 - Math.exp(-dt * 7));
     const [n, i, j, f] = this.clip(b, s), c = this.J.clips[n][0], F = B.f, A = (c + i) * NB * 12, D = (c + j) * NB * 12, M = s.m, up = o.zed ? null : this.upper(b, s, n, o.held), T = up && this.join(F, A, D, f, up, b, s); s.w -= dt; const g = nw || gap || s.w <= 0 ? 1 : 1 - Math.exp(-dt * 3.2 / s.len / Math.max(.25, s.w / s.len)), row = this.L.length, at = row * NB * 12; for (let k = 0; k < NB * 12; k++) { const v = T ? T[k] : F[A + k] + (F[D + k] - F[A + k]) * f; this.data[at + k] = M[k] += (v - M[k]) * (T && ARMB[k / 12 | 0] ? Math.max(g, Math.min(1, dt * 16)) : g); }
     const blink = b.anim === 'sleep' ? 0 : b.anim === 'dead' ? .5 : (s.t * .31 + s.r) % 1 > .965 ? 0 : 1; { const v = dt > 0 ? d / dt : 0, w = dt > 0 ? q * (1 - Math.exp(-dt * 11)) / dt : 0, k = 1 - Math.exp(-dt * 7), mv = b.anim === 'walk' && !nw && !gap && !o.zed; s.sp = (s.sp || 0) + ((mv ? v : 0) - (s.sp || 0)) * k; s.ln = (s.ln || 0) + ((mv ? clamp((v - s.sp) * .05, -.12, .12) : 0) - (s.ln || 0)) * k; s.bk = (s.bk || 0) + ((mv ? clamp(w * RAD * s.sp * .028, -.16, .16) : 0) - (s.bk || 0)) * k; }
-    this.L.push({ ...o, B, row, ln: s.ln, bk: s.bk, x: b.x + s.ox, y: b.y + s.oy, z: b.z + s.oz, bias: s.bias, a: (s.face - 90) * RAD, blink, look: Math.sin(s.t * .7 + s.r * 9) > .6 ? 1 : Math.sin(s.t * .5) < -.7 ? -1 : 0, cut: b.anim === 'sleep' && !b.low ? B.cut : 0, out: !b.f && !b.stair });
+    this.nod(b, s, o, B, at, nw || gap, dt, an, n); const N = b.needs, mood = o.zed >= .5 || !N ? 0 : clamp(.35 - (N.stress || 0) * .8 - (N.fear || 0) * 1.1 - (N.grief || 0) - (1 - (b.hp ?? 1)) * .8 + (b.anim === 'talk' ? .35 : 0), -1, 1), ang = o.zed >= .5 ? .5 : b.foe || b.swing > 0 || b.aiming ? 1 : b.anim === 'argue' ? .8 : 0; s.md = (s.md ?? mood) + (mood - (s.md ?? mood)) * Math.min(1, dt * 3); s.an_ = (s.an_ || 0) + (ang - (s.an_ || 0)) * Math.min(1, dt * 7);
+    this.L.push({ ...o, md: s.md, ang: s.an_, yrs: b.age ?? 40, B, row, ln: s.ln, bk: s.bk, x: b.x + s.ox, y: b.y + s.oy, z: b.z + s.oz, bias: s.bias, a: (s.face - 90) * RAD, blink, look: Math.sin(s.t * .7 + s.r * 9) > .6 ? 1 : Math.sin(s.t * .5) < -.7 ? -1 : 0, cut: b.anim === 'sleep' && !b.low ? B.cut : 0, out: !b.f && !b.stair });
+  }
+  /* turning the head: towards a threat, or idly about. The neck takes some of it */
+  nod(b, s, o, B, at, snap, dt, an, clip) {
+    let yaw = 0, up = 0, roll = 0; const stand = !['dead', 'held', 'shove'].includes(an) && !['hide', 'spent', 'use', 'sleep', 'sneak', 'dig', 'reap', 'sow', 'water', 'hammer', 'finish', 'zeat', 'zcrawl', 'zgrab'].includes(clip); if (stand) { const T = b.zombie ? b.tgt : b.foe || b.gaze; up = o.zed >= .5 ? 2 : 13; if (T && T.x !== undefined) { yaw = clamp(((Math.atan2(T.y - b.y, T.x - b.x) / RAD - b.face) % 360 + 540) % 360 - 180, -62, 62); } else if (!(b.aiming || b.anim === 'talk' || b.anim === 'argue')) { const t = s.t * .23 + s.r * 40, i = Math.floor(t), h = k => { const v = Math.sin(k * 127.1 + s.r * 311.7) * 43758.5; return v - Math.floor(v); }; yaw = h(i) < .45 ? 0 : (h(i + .5) - .5) * (b.anim === 'walk' ? 56 : 88); up += (h(i + .25) - .5) * 12; } if (o.zed >= .5) roll = (s.r - .5) * 46; }
+    const k = snap ? 1 : 1 - Math.exp(-dt * 5); s.hy = (s.hy || 0) + (yaw - (s.hy || 0)) * k; s.hp = (s.hp || 0) + (up - (s.hp || 0)) * k; s.hr = (s.hr || 0) + (roll - (s.hr || 0)) * k; if (Math.abs(s.hy) + Math.abs(s.hp) + Math.abs(s.hr) < .3) return; const D = this.data, e = B.eye;
+    const turn = (f, L, px, py, pz, bone) => { const y = s.hy * RAD * f, p = s.hp * RAD * f, r = s.hr * RAD * f, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r), A = [cy * cr - sy * sp * sr, -sy * cp, cy * sr + sy * sp * cr, sy * cr + cy * sp * sr, cy * cp, sy * sr - cy * sp * cr, -cp * sr, sp, cp * cr], o = at + bone * 12, P = [0, 4, 8].map(i => D[o + i] * px + D[o + i + 1] * py + D[o + i + 2] * pz + D[o + i + 3]); for (const j of L) { const q = at + j * 12; for (let c = 0; c < 4; c++) { const v = [0, 4, 8].map((i, m) => D[q + i + c] - (c === 3 ? P[m] : 0)); for (let m = 0; m < 3; m++) D[q + m * 4 + c] = A[m * 3] * v[0] + A[m * 3 + 1] * v[1] + A[m * 3 + 2] * v[2] + (c === 3 ? P[m] : 0); } } };
+    turn(.35, [3, 4], 0, e[1] + .105, e[2] - .17, 3); turn(.65, [4], 0, e[1] + .085, e[2] - .085, 4);
   }
   upload() { const gl = this.gl, n = this.L.length; if (!n) return; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.bt); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NB * 3, n, gl.RGBA, gl.FLOAT, this.data); }
-  place(u, p) { const gl = this.gl; gl.uniform1i(u.uRow, p.row); gl.uniform4f(u.uPos, p.x, p.y, p.z, p.bias); gl.uniform3f(u.uTurn, Math.cos(p.a), Math.sin(p.a), p.scale || 1); gl.uniform2f(u.uLean, p.ln, p.bk); }
+  place(u, p) { const gl = this.gl; { const id = p.id || 0, h = k => { const v = Math.sin(id * 12.9898 + k * 78.233) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }, m = p.B.sex === 'male'; gl.uniform4f(u.uMorph, h(1) * .9 + (m ? .2 : -.25), h(2), h(3), (p.B.top - p.B.eye[2]) / .118); if (u.uFace) gl.uniform4f(u.uFace, clamp((p.yrs - 34) / 38), p.md || 0, !m && p.yrs > 17 && id % 5 < 2 ? -1 : !p.dark && id % 6 === 1 ? 1 : 0, p.ang || 0); } gl.uniform1i(u.uRow, p.row); gl.uniform4f(u.uPos, p.x, p.y, p.z, p.bias); gl.uniform3f(u.uTurn, Math.cos(p.a), Math.sin(p.a), p.scale || 1); gl.uniform2f(u.uLean, p.ln, p.bk); }
   /* the outfit and hairstyle this person has. Both stay the same for life, and after it */
   mesh(m, id, vest) { const gl = this.gl, o = m.o[vest === undefined ? (id * 7 + (id >> 3)) % m.o.length : vest ? 0 : 1], h = m.h[(id * 5 + (id >> 2)) % m.h.length]; gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, o[1], gl.UNSIGNED_SHORT, o[0] * 2); gl.drawElements(gl.TRIANGLES, h[1], gl.UNSIGNED_SHORT, h[0] * 2); return (o[1] + h[1]) / 3; }
   shadows(common, env) {
