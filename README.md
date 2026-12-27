@@ -139,6 +139,22 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 
 A controller also works in the menus and while watching: left stick moves the camera, right stick zooms, bumpers switch people, triggers switch zombies, A plays as whoever you are following. Embedded pages can be refused controller access by the browser; the GitHub Pages address is not embedded.
 
+## Playing with friends
+
+Up to four people can play in one town, over the internet.
+
+1. One person plays as somebody, opens **Menu**, then **Play with friends**, and gets a five-letter code and a link.
+2. The others choose **Join a friend** on the start menu and type the code, or open the link.
+
+- **The host's browser runs the town.** The others send what they want to do and are sent what is near them. If the host closes the page, the game ends for everybody.
+- **Everything works together:** searching, building, fighting, guns, animals and cars. Friends can sit in a car you are driving, give each other food and water, and patch each other up.
+- **Nothing pauses.** Time only speeds up when everybody is asleep or waiting.
+- **If you drop out,** your character carries on by themselves. Join again from the same browser to take them back.
+- **If you die,** you can come back as somebody new.
+- **Connections** go straight from browser to browser. The free PeerJS service introduces them using the code. Some mobile and work networks block this. Players' browsers can see each other's internet address.
+
+It does not work inside Claude, which does not let pages connect to other players. The code is in `js/co.js` and `js/ride.js`.
+
 ## Things and cupboards
 
 Stand next to a fridge, cupboard, wardrobe, bathroom cabinet, bedside drawer, desk, bookcase, locker, shop shelf, car boot, garden shed, crate or body and choose **Search**. The first look takes a moment. After that a window opens with the box on one side and your bag on the other, and the game waits while it is open.
@@ -345,6 +361,9 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/plans.js        town map, floor plans, buildings (data)
     js/outposts.js     the places outside town: plans, positions and stocks (data)
     js/far.js          the dead, weapons, petrol pumps and church bell out there
+    js/co.js           playing with friends: running the town for others, and joining one
+    js/ride.js         sharing a car, and handing things to another player
+    js/lib/            PeerJS, which introduces the browsers to each other (MIT)
     js/world.js        turns the plans into tiles, sprites, lights and activity spots
     js/people.js       households, names, looks, traits, jobs, first memories
     js/sim.js          decisions, needs, conversations, relationships, saving
