@@ -2,7 +2,7 @@
 import { W } from './world.js'; import { STORE, OUTK, OUT } from './outposts.js';
 const R = Math.random, hyp = Math.hypot, BELL = { x: 277.6, y: 99, f: 0 }, PUMPS = [[234.6, 20.5], [239.4, 20.5]];
 /* cars left in the car parks: kind, colour, x, y, heading, petrol */
-const LEFT = [['hatch', 3, 247, 17.8, 0, .1], ['estate', 4, 275.4, 74, 270, .35], ['saloon', 7, 283.2, 74, 90, .22], ['hatch', 1, 303.6, 74, 270, .5], ['saloon', 2, 220.4, 75.4, 90, .3], ['hatch', 5, 233.4, 75.4, 270, .16], ['estate', 0, 304, 15, 0, .28], ['saloon', 6, 306.4, 91.2, 0, .4]];
+const LEFT = [['hatch', 3, 247, 17.8, 0, .1], ['estate', 4, 275.4, 74, 270, .35], ['saloon', 7, 283.2, 74, 90, .22], ['hatch', 1, 303.6, 74, 270, .5], ['saloon', 2, 219, 76.2, 0, .3], ['hatch', 5, 239, 76.2, 0, .16], ['estate', 0, 304, 15, 0, .28], ['saloon', 6, 306.4, 91.2, 0, .4]];
 /* a town saved before these places existed: the player's camp was numbered straight after the town's own buildings, so move it up */
 export function widen(d, base, P) {
   const k = OUTK.length, up = v => v >= base ? v + k : v; if (!d || d.far || (d.homes?.length || 0) <= base) return; d.homes.splice(base, 0, ...Array(k).fill(null)); for (const p of P) { p.home = up(p.home); if (p.roll) p.roll.h = up(p.roll.h); if (p.bed !== undefined && p.bed < 0) p.bed = -1; }
@@ -14,8 +14,9 @@ export const Far = {
       for (const [kind, col, x, y, h, fuel] of LEFT) { const c = { kind, col, x, y, h, own: 1, s: 0, path: null, px: x, py: y, side: 1, lost: 1, gone: false, fuel }; T.own.push(c); this.carFill(c, T.own.length - 1); c.hp = .6 + R() * .4; c.glass = 1; this.parkUp(c); }
       const g = S.rv.guns, at = k => S.w.places.findIndex(p => p.kind === k), add = (k, n, kinds, items, o = {}) => this.stash.push({ at: at(k), n, kinds, items, ...o }), guns = (...L) => L.flatMap(k => Array(g).fill(k));
       add('army', 'The armoury at the army camp', ['files'], [...guns('rifle', 'rifle', 'shotgun', 'pistol'), 'baton', 'knife'], { who: 'army', guns: 1 }); add('diy', "The tool aisle at Barlow's DIY", ['stock'], ['hammer', 'hammer', 'axe', 'axe', 'crowbar', 'sledge', 'spade', 'fork']); add('scrap', "The bench at Barker's Scrapyard", ['stock', 'break', 'files'], ['wrench', 'crowbar', 'sledge', 'wrench']); add('services', 'Under the till at Harrowby Services', ['till', 'server', 'stock'], ['bat']); this.stash.push({ at: -1, x: 240, y: 142.6, f: 0, n: 'The crate by the crashed helicopter', items: [...guns('rifle', 'pistol'), 'knife'], guns: 1, army: 1 }); }
+    this.fleetLoad();
   },
-  farSave() { return { far: this.far }; },
+  farSave() { return { far: this.far, fleet: this.fleet, keyed: this.keyed }; },
   /* these places were hit too. Nobody was left to say so */
   farHour() {
     const S = this.S, w = S.w; if (!this.far || this.far.fell || this.crisis < 2) return; this.far.fell = 1; if (!S.rv.herds) return; let n = 0;

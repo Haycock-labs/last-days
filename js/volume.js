@@ -5,7 +5,7 @@ const QVS = `#version 300 es
 in vec2 aQ; out vec2 v; void main(){ v=aQ; gl_Position=vec4(aQ*2.-1.,0.,1.); }`;
 const RAY = `
 uniform highp sampler2D uDepth; uniform vec4 uAir; uniform vec2 uWind; // uAir: thickness, ground mist, steps, night
-vec3 surf(vec2 v, out float ok){ float d=texture(uDepth,v).r; ok=step(.0001,1.-d); vec2 s=uCam+vec2(v.x-.5,.5-v.y)*uView/uScale; float D=(1.-d)*360.-20.; float q=(s.y+156.767*D)/128.; return vec3((q+s.x/64.)*.5,(q-s.x/64.)*.5,max(0.,2.*(D-.61237*q))); }
+vec3 surf(vec2 v, out float ok){ float d=texture(uDepth,v).r; ok=step(.0001,1.-d); vec2 s=uCam+vec2(v.x-.5,.5-v.y)*uView/uScale; float D=(1.-d)*600.-70.; float q=(s.y+156.767*D)/128.; return vec3((q+s.x/64.)*.5,(q-s.x/64.)*.5,max(0.,2.*(D-.61237*q))); }
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
 float air(vec3 p){ vec2 q=p.xy*.21+uWind*uTime; float n=vn(q+p.z*.35)*.6+vn(q*2.7-uWind*uTime*.8+p.z*.9)*.4; return (uAir.x*exp(-p.z*.16)+uAir.y*exp(-p.z*1.5))*mix(.35,1.65,smoothstep(.2,.8,n)); }`;
 const SUN = COMMON + LIGHT + RAY + `
@@ -37,11 +37,11 @@ in vec2 v; flat in vec4 P, C, Dr; out vec4 o; void main(){
 const WET = COMMON + LIGHT + RAY + `
 uniform sampler2D uT; in vec2 v; out vec4 o; void main(){
   float m=1.-texture(uT,v).a, ok; if(m<.03){ o=vec4(0.); return; } vec3 p=surf(v,ok); if(ok<.5||p.z>.06){ o=vec4(0.); return; } float D0=.61237*(p.x+p.y)+.5*p.z, j=ign(gl_FragCoord.xy), N=uAir.z>10.?18.:11.; vec2 rp=vec2(vn(p.xy*2.3+uTime*vec2(.35,.2)),vn(p.xy*3.1-uTime*.3))-.5; vec3 c=uSky*(.42+.35*vn(p.xy*.5)); float hit=0.;
-  for(int i=0;i<18;i++){ if(float(i)>=N) break; float q=(float(i)+j)/N, t=.10+q*q*6.5; vec2 u=v+vec2(rp.x*.05*t,78.384*t*(1.+rp.y*.04))*vec2(90.,1.)*vec2(uScale)/uView; if(u.y>.998) break; float d=texture(uDepth,u).r, Ds=(1.-d)*360.-20., Dr=D0-.5*t; if(d<.9999&&Ds>Dr-.02-.03*t&&Ds<Dr+.9+.25*t){ vec2 px=1.5/uView; c=(texture(uT,u).rgb*2.+texture(uT,u+vec2(px.x*(1.+t),0.)).rgb+texture(uT,u-vec2(px.x*(1.+t),0.)).rgb)*.25; hit=1.-smoothstep(3.,6.6,t); break; } }
+  for(int i=0;i<18;i++){ if(float(i)>=N) break; float q=(float(i)+j)/N, t=.10+q*q*6.5; vec2 u=v+vec2(rp.x*.05*t,78.384*t*(1.+rp.y*.04))*vec2(90.,1.)*vec2(uScale)/uView; if(u.y>.998) break; float d=texture(uDepth,u).r, Ds=(1.-d)*600.-70., Dr=D0-.5*t; if(d<.9999&&Ds>Dr-.02-.03*t&&Ds<Dr+.9+.25*t){ vec2 px=1.5/uView; c=(texture(uT,u).rgb*2.+texture(uT,u+vec2(px.x*(1.+t),0.)).rgb+texture(uT,u-vec2(px.x*(1.+t),0.)).rgb)*.25; hit=1.-smoothstep(3.,6.6,t); break; } }
   float k=m*mix(.62,.80,uAir.w)*mix(.40,1.,hit); o=vec4(min(c,vec3(6.))*k*mix(.9,.95,hit),k); }`;
 /* smooth out the grain, without smearing across edges */
 const BLUR = `#version 300 es
-precision highp float; precision highp sampler2D; in vec2 v; out vec4 o; uniform sampler2D uT, uDepth; uniform vec2 uPx; void main(){ float d0=texture(uDepth,v).r, w=0.; vec4 c=vec4(0.); for(int y=-2;y<2;y++) for(int x=-2;x<2;x++){ vec2 q=v+(vec2(x,y)+.5)*uPx; float e=max(.02,1.-abs(texture(uDepth,q).r-d0)*360.*1.6); c+=texture(uT,q)*e; w+=e; } o=c/w; }`;
+precision highp float; precision highp sampler2D; in vec2 v; out vec4 o; uniform sampler2D uT, uDepth; uniform vec2 uPx; void main(){ float d0=texture(uDepth,v).r, w=0.; vec4 c=vec4(0.); for(int y=-2;y<2;y++) for(int x=-2;x<2;x++){ vec2 q=v+(vec2(x,y)+.5)*uPx; float e=max(.02,1.-abs(texture(uDepth,q).r-d0)*600.*1.6); c+=texture(uT,q)*e; w+=e; } o=c/w; }`;
 /* bloom: shrink in steps with a 13-point filter, then grow back with a round one, so the glow is even in every direction */
 const DOWN = `#version 300 es
 precision highp float; precision highp sampler2D; in vec2 v; out vec4 o; uniform sampler2D uT, uV; uniform vec2 uPx; uniform vec3 uCut; // threshold, softness, first pass
