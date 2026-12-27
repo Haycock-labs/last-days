@@ -1,6 +1,6 @@
 // Playing as one person. They live by the same rules as everyone else in town: same hunger, same doors, same teeth.
 // The only difference is who decides. Nothing here gives them anything the town does not have.
-import { FH, W } from './world.js'; import { wrap } from './nav.js'; import { ARMS, arm } from './arms.js'; import { TRAITS } from './people.js'; import { sideOf, WHARF, ALDER, RIVER } from './plans.js'; import { Rummage } from './rummage.js'; import { Lead } from './lead.js'; import { Wheel } from './drive.js'; import { Pedals } from './motor.js'; import { Picker } from './locks.js'; import { FarHero } from './far.js'; import { Ride } from './ride.js'; import { pack } from './items.js'; import { PIECES, PARTS, PLAN, key, mid, centre, parts } from './build.js';
+import { FH, W } from './world.js'; import { wrap } from './nav.js'; import { ARMS, arm } from './arms.js'; import { TRAITS } from './people.js'; import { sideOf, WHARF, ALDER, RIVER } from './plans.js'; import { Rummage } from './rummage.js'; import { Lead } from './lead.js'; import { Wheel } from './drive.js'; import { Pedals } from './motor.js'; import { Move, MOVE } from './move.js'; import { Picker } from './locks.js'; import { FarHero } from './far.js'; import { Ride } from './ride.js'; import { pack } from './items.js'; import { PIECES, PARTS, PLAN, key, mid, centre, parts } from './build.js';
 const R = Math.random, hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), DAY = 1440;
 const cap = s => s[0].toUpperCase() + s.slice(1), n_ = (n, w, p) => `${n} ${n === 1 ? w : p || w + 's'}`, base = k => k.replace(/^an? /, '');
 const NAME = { food: ['meal', 'meals'], water: ['bottle of water', 'bottles of water'], wood: ['plank', 'planks'], meds: ['medical pack', 'medical packs'] };
@@ -47,18 +47,13 @@ export class Hero {
     if (p.foe && !(p.grab > 0)) p.foe = null; if (p.grab > 0) { p.grab -= s; this.cancel(); this.fast = 0; p.anim = 'argue'; if (p.foe) p.face = p.look(p.foe); return; } if (p.fell > 0) { this.cancel(); return; }
     if (this.auto && !p.stair && Math.abs(this.mx) + Math.abs(this.my) > .08) { this.auto = 0; p.path = null; }
     if (p.stair && !p.path?.[p.i]) { p.path = [{ x: p.stair.x1, y: p.stair.y1, f: p.stair.f1 }]; p.i = 0; } // always finish the stairs, whatever else happened on them
-    if (p.stair || this.auto) { const run = (this.run || this.dash) && !p.sneak && (p.wind ?? 1) > .06; p.state = 'go'; p.anim = 'walk'; p.act = { k: 'me', run: run ? 1 : 0 }; p.doing = 'Walking'; if (p.follow(s, p.v * (p.sneak ? .72 : run ? 2.1 * ob.pace(p) : 1.3))) { this.auto = 0; p.path = null; p.z = p.f * FH; this.idle(); } else S.doorsNear(p); return; }
+    if (p.stair || this.auto) { const run = (this.run || this.dash) && !p.sneak && (p.wind ?? 1) > .06; p.state = 'go'; p.anim = 'walk'; p.act = { k: 'me', run: run ? 1 : 0 }; p.doing = 'Walking'; if (p.follow(s, p.v * (p.sneak ? MOVE.sneak : run ? MOVE.run * .94 * ob.pace(p) : MOVE.walk))) { this.auto = 0; p.path = null; p.z = p.f * FH; this.idle(); } else S.doorsNear(p); return; }
     const b = this.busy, moving = Math.abs(this.mx) + Math.abs(this.my) > .08; if (this.lying) { if (moving || this.woken(p)) this.rise(); return; }
     if (b) { if (moving) { this.cancel(); } else { b.t += s * this.quick(b); p.left = 1e6; if (b.face !== undefined) p.turn(b.face, s); if (b.noise && (b.n = (b.n || 0) - s) < 0) { b.n = 1.2; ob.noise(p, b.noise); } if (b.t >= b.dur) { this.busy = null; this.idle(); b.done(); this.scan(); } return; } }
     if (this.brace) { const o = this.brace; if (moving || o.open || o.broken || (p.wind ?? 1) < .08) { this.brace = null; this.idle(); } else { p.state = 'act'; p.act = { k: 'brace', o, on: 'Holding the door shut' }; p.left = 40; p.turn(this.bf, s); return; } }
     if (p.seat_ && this.riding(p)) return; if (p.wheel) { this.drive(p, s); return; }
-    if (!moving) this.vel = null; if (moving) this.walk(p, s); else if (p.state !== 'act' || p.act?.k !== 'me' || p.anim === 'walk') this.idle(); else p.anim = p.swing > 0 ? 'argue' : 'idle';
-    if (p.aiming && p.aimA !== undefined) { p.turn(p.aimA, s, 900); this.steady = clamp((this.steady || 0) + (moving ? (this.steady || 0) > .35 ? -s * 2 : s * .5 : s / (p.gifts?.includes('sharp') ? .8 : 1.2))); } else this.steady = 0;
-  }
-  walk(p, s) {
-    const S = this.S, l = Math.min(1, hyp(this.mx, this.my)), run = this.run && !p.sneak && !p.aiming && (p.wind ?? 1) > .06, v = p.v * (p.sneak ? .72 : p.aiming ? .7 : run ? 2.3 * S.ob.pace(p) : 1.3) * (p.sneak || run ? 1 : .45 + .55 * l) * (this.load() > this.room() * .8 ? .9 : 1), wx = this.mx * .5 + this.my, wy = this.my - this.mx * .5, m = hyp(wx, wy) || 1, e = 1 - Math.exp(-s * 9), V = this.vel ??= [0, 0]; V[0] += (wx / m * v - V[0]) * e; V[1] += (wy / m * v - V[1]) * e; const dx = V[0] * s, dy = V[1] * s; p.state = 'go'; p.anim = 'walk'; p.act = { k: 'me', run: run ? 1 : 0 }; p.doing = p.sneak ? 'Moving quietly' : run ? 'Running' : 'Walking'; p.path = null; p.going = Math.atan2(dy, dx) * 57.2958; if (!p.aiming) p.turn(Math.atan2(dy, dx) * 57.2958, s, 620);
-    const x0 = p.x, y0 = p.y; this.slide(p, dx, 0); this.slide(p, 0, dy); if (hyp(p.x - x0, p.y - y0) < hyp(dx, dy) * .3) this.corner(p, dx, dy, v * s); S.doorsNear(p); p.z = p.f * FH;
-    if (run && (this.ns = (this.ns || 0) - s) < 0) { this.ns = 1.1; if (S.ob.started) S.ob.noise(p, 7); }
+    if (moving || this.coasting()) this.walk(p, s); else if (p.state !== 'act' || p.act?.k !== 'me' || p.anim === 'walk') this.idle(); else p.anim = p.swing > 0 ? 'argue' : 'idle';
+    if (p.aiming && p.aimA !== undefined) { p.turn(p.aimA, s, MOVE.aimTurn); this.steady = clamp((this.steady || 0) + (moving ? (this.steady || 0) > .35 ? -s * 2 : s * .5 : s / (p.gifts?.includes('sharp') ? .8 : 1.2))); } else this.steady = 0;
   }
   /* tap or click to walk there */
   goTo(x, y, f, run) {
@@ -204,4 +199,4 @@ export class Hero {
   /* every frame */
   update(dt) { const p = this.p; if (!this.on || !p) return; if (this.lock) this.lockWatch(); if (p.wheel && p.off) { const c = p.wheel; p.wheel = null; c.drv = 0; c.s = 0; if (!c.gone) { c.lost = 1; this.S.ob.parkUp(c); } } if ((this.sc = (this.sc || 0) - dt) < 0) { this.sc = .18; if (!this.busy) this.scan(); this.target(); } if (this.fast && p.off) this.fast = 0; if (p.inf && !this.warn) { this.warn = 1; this.feel('bite'); this.say(`You have been ${p.inf.kind === 'scratch' ? 'scratched' : 'bitten'} on the ${p.inf.site}. It is infected`, 'bad'); } if (!p.inf) this.warn = 0; if (this.lying?.bus && !p.off && (p.state !== 'act' || p.act?.k !== 'bus')) { this.lying = null; this.fast = 0; this.idle(); } }
 }
-Object.assign(Hero.prototype, Rummage, Lead, Wheel, Pedals, Picker, FarHero, Ride);
+Object.assign(Hero.prototype, Rummage, Lead, Wheel, Pedals, Move, Picker, FarHero, Ride);
