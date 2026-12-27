@@ -1,7 +1,7 @@
 // The long haul: food that runs out and a town that never empties of the dead for long.
 import { W, FH } from './world.js'; import { Undead } from './outbreak.js';
 const R = Math.random, hyp = Math.hypot, DAY = 1440, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), pickR = L => L[Math.floor(R() * L.length)];
-const HIDE = { school: 7, depot: 6, stores: 5, surgery: 5, pub: 5, farm: 4, police: 4 }, WHY = ['had been hiding', 'had taken shelter', 'had shut themselves in'];
+const HIDE = { school: 7, depot: 6, stores: 5, surgery: 5, pub: 5, farm: 4, police: 4, services: 4, holiday: 4, hospital: 8, diy: 5, church: 6, army: 5, scrap: 2 }, WHY = ['had been hiding', 'had taken shelter', 'had shut themselves in'];
 export const Haul = {
   get hard() { return this.S.rv.haul; },
   /* how long since the last broadcast, in days */
