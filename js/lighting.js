@@ -27,7 +27,7 @@ export class Lighting {
   }
   heights() {
     const w = this.w, Hm = this.Hm = new Float32Array(SW * SH), max = (x0, y0, x1, y1, fn) => { for (let y = Math.max(0, Math.floor(y0 * SR)); y < Math.min(SH, y1 * SR); y++)for (let x = Math.max(0, Math.floor(x0 * SR)); x < Math.min(SW, x1 * SR); x++) { const h = fn((x + .5) / SR, (y + .5) / SR), i = y * SW + x; if (h > Hm[i]) Hm[i] = h; } };
-    const T = Math.tan(41 * Math.PI / 180); for (const h of w.houses) { const r = h.ridge === 'x'; max(h.x - .3, h.y - .3, h.x + h.w + .3, h.y + h.d + .3, (x, y) => h.ridge === 'flat' ? h.top + .3 : Math.max(0, h.top + T * (4 - Math.abs(r ? y - h.y - h.d / 2 : x - h.x - h.w / 2)))); }
+    const T = Math.tan(41 * Math.PI / 180); for (const h of w.houses) { const r = h.ridge === 'x'; max(h.x - .3, h.y - .3, h.x + h.w + .3, h.y + h.d + .3, (x, y) => h.ridge === 'flat' ? h.top + .3 : Math.max(0, h.top + T * ((r ? h.d : h.w) / 2 - Math.abs(r ? y - h.y - h.d / 2 : x - h.x - h.w / 2)))); }
     for (const [x, y, a, b, h] of w.boxes) max(x - a / 2, y - b / 2, x + a / 2, y + b / 2, () => h);
     const no = (x, y) => (Math.sin(x * 5.1 + y * 3.7) + Math.sin(y * 6.3 - x * 2.9)) * .5; for (const [x, y, r, h, pine, cut] of w.trees) if (!cut) max(x - r, y - r, x + r, y + r, (X, Y) => { const d = Math.hypot(X - x, Y - y) / (r * (1 + .18 * no(X, Y))); return d > 1 ? 0 : pine ? h * (1 - d * .85) : (no(X * 2.3, Y * 2.1) > .72 && d > .3 ? 0 : h * (1 - .35 * d * d)); });
     // small blur for ambient occlusion

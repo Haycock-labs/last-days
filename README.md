@@ -271,12 +271,26 @@ They come on foot; there are no cars yet. The setting is Survivors from outside:
 
 ## The countryside
 
-The three roads carry on east out of town, about 90 metres each, between dry stone walls.
+The three roads carry on east out of town, about 200 metres each, between dry stone walls. Hallam Lane and its bridge join them up, so you can drive a loop.
 
 - **Harrowby Road, Farm Lane and Kirkfield Road** lead past fields, two woods, a footpath, the river bank and a lay-by. Harrowby and Kirkfield themselves are not built; the fingerposts point off the map.
 - **Mill Farm** has food, firewood and a gun cabinet. In new towns a couple called Thackray live and work there. Groups can move in later.
 - **People** walk out there in peacetime, drive out on it, crash on it, and leave town on foot along it.
 - **Herds** and strays now mostly come down these roads, so they can be seen before they reach town.
+
+## Places outside town
+
+Seven places to drive to, all of which can be walked into, searched, boarded up and lived in.
+
+- **Harrowby Services:** a shop and working petrol pumps. Without power you pump by hand, which is slow and loud. The tanks hold 40 cans. Some passing cars stop for petrol.
+- **Low Wood Holiday Park:** six caravans and a reception.
+- **Kirkfield Cottage Hospital:** two wards, a theatre, a canteen and a pharmacy with most of the medicine on the map.
+- **Barlow's DIY:** tools and 46 planks.
+- **St Oswin's Church:** ringing the bell brings the dead from half a mile around.
+- **The army camp:** guns, food and medicine behind razor wire. A helicopter came down in the field across the lane.
+- **Barker's Scrapyard:** wrenches and scrap.
+
+When the town finds out what is happening, these places have already gone. The dead inside stand still until something wakes them. Townspeople and groups search them and can move in, by the same rules as anywhere else. Nobody works at them before the outbreak. The layouts and stocks are in `js/outposts.js`, and what happens there is in `js/far.js`.
 
 ## Winter
 
@@ -329,6 +343,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
 
     index.html         page and interface
     js/plans.js        town map, floor plans, buildings (data)
+    js/outposts.js     the places outside town: plans, positions and stocks (data)
+    js/far.js          the dead, weapons, petrol pumps and church bell out there
     js/world.js        turns the plans into tiles, sprites, lights and activity spots
     js/people.js       households, names, looks, traits, jobs, first memories
     js/sim.js          decisions, needs, conversations, relationships, saving
@@ -387,7 +403,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     pip install bpy OpenEXR opencv-python-headless pillow rectpack
     cd tools/bake
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
-    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python cars16.py && python civic.py && python camp.py && python country.py && python farm.py
+    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python cars16.py && python civic.py && python camp.py && python country.py && python farm.py && python places.py
     python people.py c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 z0 z1 z2 z3 z4 z5 z6 z7
     # the MakeHuman system clothes, shoes and hair named in wardrobe.py go in tools/bake/mhc/ (npm package makehuman-data has them)
     python wardrobe.py && python people3d.py

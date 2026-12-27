@@ -2,7 +2,7 @@
 import pickle,json,numpy as np,cv2,sys,glob,os,rectpack
 from PIL import Image
 from core import to8
-OUT='../../art/'; idx={'s':{},'g':[],'p':{},'pages':{}}
+OUT='../web/art/'; idx={'s':{},'g':[],'p':{},'pages':{}}
 only=set(json.load(open('used.json'))) if os.path.exists('used.json') else None
 def shelf(rects,size,pad):
     '''height-sorted shelves with gap reuse: dense for thousands of similar people frames'''
@@ -29,7 +29,7 @@ def bleed(img):  # colour under transparent texels, for clean mipmaps
     _,lab=cv2.distanceTransformWithLabels((~a).astype('uint8'),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL); ys,xs=np.nonzero(a); lut=np.zeros((lab.max()+1,3),'uint8'); lut[lab[ys,xs]]=img[ys,xs,:3]; o=img.copy(); o[~a,:3]=lut[lab[~a]]; return o
 def statics():
     S=[]
-    for f in('build','props','green','cars','civic'):
+    for f in('build','props','green','cars','civic','places'):
         for sp in pickle.load(open(f'../out/{f}.pkl','rb')):
             if only and sp['name'] not in only: continue
             A=sp['a']; ys,xs=np.nonzero(A); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; c=np.s_[y0:y1,x0:x1]; q={k:sp[k][c] for k in('a','rgb','nv','d','m')}

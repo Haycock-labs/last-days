@@ -7,7 +7,7 @@ export const KIND = {
   rabbit: { n: 'rabbit', v: .45, run: 5.6, see: 4, dead: 5, hp: .2, meat: 1, r: .18, h: .25 }, deer: { n: 'deer', v: .75, run: 7, see: 9, dead: 10, hp: 1.1, meat: 8, r: .5, h: 1.15, herd: 1 }, fox: { n: 'fox', v: .9, run: 5.6, see: 8, dead: 6, hp: .5, meat: 0, r: .3, h: .45 } };
 /* where each lot lives: [kind, how many, x0, y0, x1, y1] */
 const HOMES = [['sheep', 11, 190, 61, 209, 78], ['sheep', 7, 180, 41, 207, 54], ['hen', 6, 150, 63, 161, 73], ['deer', 4, 170, 3, 208, 23], ['deer', 3, 180, 167, 208, 186], ['fox', 1, 170, 3, 208, 23], ['fox', 1, 180, 167, 208, 186],
-  ['rabbit', 4, 128, 62, 143, 77], ['rabbit', 3, 131, 4, 160, 22], ['rabbit', 4, 178, 134, 208, 147], ['rabbit', 3, 190, 83, 209, 89], ['rabbit', 3, 131, 166, 168, 184], ['rabbit', 3, 148, 112, 190, 117]];
+  ['rabbit', 4, 128, 62, 143, 77], ['rabbit', 3, 131, 4, 160, 22], ['rabbit', 4, 178, 134, 208, 147], ['rabbit', 3, 190, 83, 209, 89], ['rabbit', 3, 131, 166, 168, 184], ['rabbit', 3, 148, 112, 190, 117], ['rabbit', 4, 214, 133, 250, 148], ['rabbit', 3, 272, 165, 314, 185], ['deer', 3, 255, 166, 268, 186], ['sheep', 6, 214, 41, 252, 55], ['fox', 1, 254, 2, 268, 24]];
 class Beast {
   constructor(k, g) { const K = KIND[k]; Object.assign(this, { beast: 1, k, g, x: 0, y: 0, z: 0, f: 0, face: R() * 360, hp: K.hp, r: K.r, h: K.h, state: 'graze', t: R() * 12, flee: 0, dist: R() * 9, dead: 0, id: Math.floor(R() * 1e6), sz: ({ deer: .82, fox: .8, sheep: .9 }[k] || .92) + R() * .16, v_: 0, leap: 0, in: 0, wary: 0 }); this.horn = k === 'deer' && R() < .4 ? 1 : 0; }
   look(b) { return Math.atan2(b.y - this.y, b.x - this.x) * 57.2958; }
