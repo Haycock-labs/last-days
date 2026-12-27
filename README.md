@@ -106,7 +106,7 @@ A group of three or more that lasts more than about a day starts to build, if it
 - **Works:** rain barrels, a lookout tower, a sick bay and a radio mast. Each one does something: water, warning and better aim, healing, and contact.
 - **Rules:** everyone votes on strangers, food and the bitten. The rules change what the group does. A new leader means a new vote.
 - **Stealing:** some people take food at night. If they are caught, the others decide whether to put them out.
-- **Radio:** settlements can reach each other, hear about herds early, and raise people in Harrowby and Kirkfield, who may then come.
+- **Radio:** settlements can reach each other, hear about herds early, and raise people in Thornley and Kirkfield, who may then come.
 - **A name:** a place that is walled, lived in and has works of its own gets a name.
 
 The Groups list shows what each has built and its rules. Small terraced gardens only have room for one or two works. The code is in `js/hold.js`.
@@ -151,7 +151,8 @@ Up to four people can play in one town, over the internet.
 - **The host's browser runs the town.** The others send what they want to do and are sent what is near them. If the host closes the page, the game ends for everybody.
 - **Everything works together:** searching, building, fighting, guns, animals and cars. Friends can sit in a car you are driving, give each other food and water, and patch each other up.
 - **Nothing pauses.** Time only speeds up when everybody is asleep or waiting.
-- **If you drop out,** your character carries on by themselves. Join again from the same browser to take them back.
+- **If you leave or drop out,** your character gets away from any danger and is then safe at home until you come back. They keep everything they carry, do not get hungry, and a bite does not get worse while you are away. If they led a group, they lead it again when they return. Join again from the same browser to take them back, or choose **Join as somebody new** and the old one stays on as an ordinary resident. The host can choose **Let them carry on alone** under Play with friends instead, where they can be hurt or killed.
+- **The host's town remembers everybody.** Friends' characters are saved with it, so it can be closed and opened again another day.
 - **If you die,** you can come back as somebody new.
 - **Connections** go straight from browser to browser. The free PeerJS service introduces them using the code. Some mobile and work networks block this. Players' browsers can see each other's internet address.
 
@@ -287,7 +288,7 @@ Under-16s are still never grabbed or hurt. The code is in `js/fights.js`.
 
 ## Survivors from outside
 
-Once the town has fallen, people start walking in from Harrowby and Kirkfield, alone, in pairs, as families or as friends, by day.
+Once the town has fallen, people start walking in from Thornley (past Harrowby) and Kirkfield, alone, in pairs, as families or as friends, by day.
 
 - **Each one is a full person** with a past, a character, relationships, a job they used to do, and whatever they could carry. Their card and Story say where they came from.
 - **They decide what to do:** ask at a group's gate, or take over an empty house. Children stay with their family.
@@ -301,7 +302,7 @@ They come on foot; there are no cars yet. The setting is Survivors from outside:
 
 The three roads carry on east out of town, about 200 metres each, between dry stone walls. Hallam Lane and its bridge join them up, so you can drive a loop.
 
-- **Harrowby Road, Farm Lane and Kirkfield Road** lead past fields, two woods, a footpath, the river bank and a lay-by. Harrowby and Kirkfield themselves are not built; the fingerposts point off the map.
+- **Harrowby Road, Farm Lane and Kirkfield Road** lead past fields, two woods, a footpath, the river bank and a lay-by. Harrowby is built (see below). Kirkfield and Thornley are not; their fingerposts point off the map.
 - **Mill Farm** has food, firewood and a gun cabinet. In new towns a couple called Thackray live and work there. Groups can move in later.
 - **People** walk out there in peacetime, drive out on it, crash on it, and leave town on foot along it.
 - **Herds** and strays now mostly come down these roads, so they can be seen before they reach town.
@@ -322,9 +323,23 @@ When the town finds out what is happening, these places have already gone. The d
 
 ## The open fields
 
-East of the walled farmland there are 160 metres of open land with no walls: ploughed earth, green crops, stubble with bales, and grazing. Harrowby Road and Kirkfield Road run through it towards towns that do not exist yet, and a farm track joins them with a bridge over the river. There are two tractors, a few abandoned vehicles, sheep, deer and rabbits, straw stacks, and two hidden bags of supplies. More fields carry on past the edge of the map in every direction; you can see them but not walk there.
+East of the walled farmland the land opens out, with no walls: ploughed earth, green crops, stubble with bales, and grazing. Harrowby Road runs through it to Harrowby, Kirkfield Road runs off the map, and a farm track joins them with a bridge over the river. There are two tractors, a few abandoned vehicles, sheep, deer and rabbits, straw stacks, and two hidden bags of supplies. More fields carry on past the edge of the map in every direction; you can see them but not walk there.
 
 The fields are laid out in `open()` in `js/world.js`. Towns saved before they existed load normally and get them.
+
+## Harrowby
+
+A stone market town at the far end of the open fields, about 400 metres east of Alder Road and north of the river. Market Street, Beck Street and Mill Bank, with 17 homes, a market, a cafe, a pub, a surgery, a police house, a school, and a green with a market cross and stalls.
+
+- **Its own people.** Around 60 residents with their own homes, jobs, school places, friends and quarrels. They are the same kind of full person as in Alder Road, and they use their own shops, pub, doctor and police.
+- **Two buses.** One runs out from Alder Road to Harrowby and one runs back. People use them to see friends or look round the other town, then go home again. Some friendships cross between the towns.
+- **How the infection travels.** Nothing carries it on purpose. It goes with bitten passengers and visitors, with people fleeing on foot or by car, and with herds coming down Harrowby Road. Some games Harrowby falls on day 2, some later, and it can be hit first.
+- **No rescue.** No evacuation buses are sent there, and the police roadblock at the edge of Alder Road stops its cars going west.
+- **Afterwards** its buildings can become camps, and its groups can trade with groups in Alder Road.
+- **Finding it.** Town, then Show Harrowby. In the character maker, choose Lives in: Harrowby.
+- **Older saved towns** gain it. If the outbreak has not taken hold yet its people are there too; if it has, the town is empty, with some of the dead inside.
+
+The plan is at the end of `js/plans.js`, the streets are in `harrowby()` in `js/world.js`, and the stone shopfronts, signs, market cross and stalls are made by `tools/bake/harrowby.py`.
 
 ## Winter
 
@@ -347,6 +362,14 @@ The start menu offers Continue, New simulation and Settings, with a copy of the 
 - **The town:** when the first bites happen, how many first cases, food, and guns. These are chosen when a simulation starts. Getting out and Survivors from outside can be changed at any time.
 
 Presets: Normal, Slow burn, Nightmare, Dog eat dog, Quiet town (no outbreak). The choices are saved with the town. Every setting changes a number the simulation already uses, listed in `js/rules.js`.
+
+## Your towns
+
+**Your towns** on the start menu keeps up to six towns. Starting a new one puts the old one away instead of replacing it. Each can be renamed, copied, deleted, or saved to a small file that opens on another device.
+
+The town being played is saved every 25 seconds and when the page closes. All six are kept in the browser's own database, on that device only. Clearing browsing data deletes them, and some browsers clear sites that have not been opened for a while, so save the ones you care about to a file. The code is in `js/slots.js`.
+
+*Back to day 1* and *New people* in the More panel still restart the town you are in.
 
 ## Stories and numbers
 
@@ -391,7 +414,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
-    js/arrivals.js     survivors walking in from Harrowby and Kirkfield
+    js/slots.js        several saved towns, and towns as files
+    js/arrivals.js     survivors walking in from Thornley and Kirkfield
     js/hold.js         walls, works, rules, radio and named settlements
     js/hand.js         the things you can set off with Step in
     js/choices.js      bitten people, running, going back and breaking point

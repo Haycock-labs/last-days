@@ -12,7 +12,7 @@ export const Rummage = {
   terms(b) {
     const p = this.p, S = this.S, ob = S.ob, c = ob.crisis; if (b.car !== undefined) { const q = S.traffic.own[b.car]; if (q?.lock && q.home !== p.home && !this.hasKey(b.car)) return { k: 'steal', no: 'Locked' }; } if (['body', 'floor', 'crate'].includes(b.kind) || b.pl === undefined || b.pl < 0) return { k: 'free' }; const P = S.w.places[b.pl], hi = S.w.homes.findIndex(h => h.place === b.pl); if (hi === p.home) return { k: 'mine' }; const live = hi >= 0 && S.P.some(q => q !== p && q.home === hi && !q.off?.dead && !q.off?.left), job = p.job?.w === P.kind;
     if (b.kind === 'car') return { k: live || c < 2 ? 'steal' : 'free' }; if (live) return { k: job ? 'free' : 'steal' }; if (P.kind === 'home' || P.kind === 'farm') return { k: c >= 2 ? 'free' : 'steal' };
-    if (P.kind === 'stores') { if (c < 3 && S.open('stores')) return { k: 'buy' }; return c >= 2 ? { k: 'loot' } : { k: 'shut', no: 'Closed. Opens at about 7' }; } if (job || c >= 3 || c >= 2 && !S.P.some(q => q.job?.w === P.kind && !q.off && S.at(q) === b.pl)) return { k: 'free' }; return { k: 'steal' };
+    if (P.kind === 'stores') { if (c < 3 && S.open('stores', P.id)) return { k: 'buy' }; return c >= 2 ? { k: 'loot' } : { k: 'shut', no: 'Closed. Opens at about 7' }; } if (job || c >= 3 || c >= 2 && !S.P.some(q => q.job?.w === P.kind && !q.off && S.at(q) === b.pl)) return { k: 'free' }; return { k: 'steal' };
   },
   price(k) { return isArm(k) ? 5 : ITEMS[k].c === 'meds' || ['torch', 'coat', 'sack'].includes(k) ? 2 : 1; },
   /* things you can open from here */

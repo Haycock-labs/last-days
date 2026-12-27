@@ -20,12 +20,14 @@ float sky(vec3 p, vec3 n){ vec2 lu=clamp((p.xy+n.xy*.32)/uMap,.002,.998); return
 vec3 seen(vec3 r, vec3 p){ float az=atan(r.y,r.x)*2.6, k=.05+.17*vn(vec2(az+p.x*.05,p.y*.05))+.07*vn(vec2(az*4.,p.x*.1+3.)), c=vn(vec2(az*1.3+p.x*.03,r.z*4.+p.y*.03)); vec3 s=mix(uSky*1.75,uSky*1.05,smoothstep(.0,.9,r.z))*(.78+.5*c); vec3 g=uBounce*.55+uSky*.10; return mix(g,s,smoothstep(k-.05-.10*uWet,k+.04+.12*uWet,r.z)); }
 vec3 flakes(vec3 p){ return vec3(.79,.825,.89)*(.92+.10*vn(p.xy*2.3+p.z))+.09*step(.985,h21(floor(p.xy*70.)+floor(p.z*70.))); }
 vec3 shade(vec3 alb, vec3 p, vec3 n, float wrap){
-  vec2 q=p.xy+n.xy*.32; float up=step(2.46,p.z);
+  vec2 q=p.xy+n.xy*.32, qs=p.xy+n.xy*(p.z<2.46?.62:.32); float up=step(2.46,p.z);
   vec2 lu=clamp(q/uMap,.002,.998); vec4 L=texture(uLight,vec2(lu.x,(lu.y+up)*.5));
   float above=smoothstep(4.95,5.1,p.z); L=mix(L,vec4(L.rgb*.15,1.),above);
-  float S=texture(uShadow,lu).r*10., w=.05+.035*clamp(S-p.z,0.,7.), sh=0.; for(int i=0;i<4;i++){ vec2 o=(i<2?vec2(1.,.4):vec2(-.4,1.))*(i==0||i==2?w:-w); sh+=smoothstep(-.12,.35,p.z+.12-texture(uShadow,clamp((q+o)/uMap,.002,.998)).r*10.); } sh*=.25;
+  float S=texture(uShadow,lu).r*10., w=.05+.035*clamp(S-p.z,0.,7.), sh=0.; for(int i=0;i<4;i++){ vec2 o=(i<2?vec2(1.,.4):vec2(-.4,1.))*(i==0||i==2?w:-w); sh+=smoothstep(-.12,.35,p.z+.12-texture(uShadow,clamp((qs+o)/uMap,.002,.998)).r*10.); } sh*=.25;
+  /* a wall meets the light that falls a step out from it, not the gloom at its own foot */
+  float ga=max(L.a,texture(uLight,vec2(clamp((p.xy+n.xy*1.15)/uMap,.002,.998).x,(clamp((p.xy+n.xy*1.15)/uMap,.002,.998).y+up)*.5)).a), sk=mix(L.a,ga,.5*(1.-abs(n.z)));
   float nd=max((dot(n,uSunDir)+wrap)/(1.+wrap),0.);
-  vec3 lit=uSunCol*nd*sh*smoothstep(.75,.95,L.a)+uSky*L.a*(.72+.28*n.z)+uBounce*(1.-.6*n.z)*L.a;
+  vec3 lit=uSunCol*nd*sh*smoothstep(.75,.95,ga)+uSky*sk*(.72+.28*n.z)+uBounce*(1.-.6*n.z)*sk;
   lit+=L.rgb*2.4*(.8+.2*n.z);
   for(int i=0;i<6;i++){ if(float(i)>=uCarN) break; vec2 d=p.xy-uCar[i].xy; float f=dot(d,uCar[i].zw), s=abs(d.x*uCar[i].w-d.y*uCar[i].z), w=.75+f*.34; if(f>0.&&f<8.&&s<w&&L.a>.55) lit+=vec3(1.,.93,.75)*1.5*(1.-f/8.)*(1.-s/w)*(1.-smoothstep(1.,2.4,p.z)); }
   return alb*lit*edge(p.xy);
