@@ -8,7 +8,7 @@ export const Fights = {
   /* ---- breath: 1 is fresh, 0 is spent */
   breath(p, s) {
     if (p.held > 0) p.held -= s; if (p.fell > 0) p.fell -= s; if (p.shoved > 0) p.shoved -= s; if (p.age < 16) return; const w = p.wind ?? 1, run = p.state === 'go' && p.act?.run && p.anim === 'walk', N = p.needs;
-    const use = p.held > 0 ? .085 : p.foe ? .010 : run ? .017 : p.state === 'act' && p.act?.k === 'brace' ? .014 : 0; if (use) p.wind = clamp(w - use * s / fit(p)); else if (w < 1) p.wind = clamp(w + s * .034 * fit(p) * (1 - .4 * (N.hunger || 0)) * (1 - .4 * (p.ill || 0)) * (p.chill > .5 ? .7 : 1));
+    const use = p.held > 0 ? .085 : p.foe ? .010 : run ? p.hero ? .023 : .017 : p.state === 'act' && p.act?.k === 'brace' ? .014 : 0; if (use) p.wind = clamp(w - use * s / fit(p)); else if (w < 1) p.wind = clamp(w + s * .034 * fit(p) * (1 - .4 * (N.hunger || 0)) * (1 - .4 * (p.ill || 0)) * (p.chill > .5 ? .7 : 1));
     p.spent = p.anim === 'idle' && !(p.held > 0) && (p.wind ?? 1) < (p.spent ? .5 : .26);
   },
   /* legs give out before the will does */

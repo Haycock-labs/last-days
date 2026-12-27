@@ -120,6 +120,8 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 - You choose whether the first bites come on day 1, about day 3 or after a week. Until then there is a shop with a daily limit, sheds, cupboards, tools and timber, and paid work for some backgrounds.
 - What you can do depends on where you stand: eat, drink, sleep, search, buy, steal (people notice), board up, hold a door, go up and down stairs, talk, warn people, share food and weapons, finish off a body, wait for the evacuation bus or drive out.
 - You live by the town's rules: the same hunger, thirst, tiredness, cold, stamina, bites and infection as everybody else. There is no cure to find.
+- **Movement:** walking is about 2.5 metres a second, running 4.6, stepping while aiming 1.6 (1.3 backwards) and keeping low 1.15. Speed builds up and dies away. Your heading swings round to where you push and your feet follow it, so you never slide sideways; a sharp turn plants the feet first. While aiming, the body faces the aim and the legs go their own way.
+- **The feel can be tuned** in `js/move.js`. Every number is in one block, and `LD.move.walk = 2` in the browser console changes it while you play.
 - If you die or get out, carry on as somebody else in the same town, make somebody new, or watch.
 
 | | Xbox controller | Keyboard and mouse | Touch |
@@ -409,6 +411,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/wildlife.js     how the animals behave
     js/beasts.js       how the animals are drawn
     js/drive.js        taking, starting and parking cars
+    js/move.js         how you move: speeds, acceleration, turning, lean (all the numbers to tune)
     js/motor.js        how cars move, crash and run things over
     js/locks.js        car keys, locks and the picking game
     js/vehicles.js     every kind of vehicle: size, weight, engine

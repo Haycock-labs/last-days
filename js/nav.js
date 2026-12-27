@@ -46,10 +46,13 @@ export class Nav {
 const wrap = a => { a %= 360; return a < 0 ? a + 360 : a; };
 export class Body { // anything that walks
   constructor(sprite, x, y, f, dir) { Object.assign(this, { sprite, x, y, f, z: f * FH, face: dir, anim: 'idle', t: Math.random() * 9, path: null, i: 0, bias: 0, flat: 0, stair: null }); }
-  turn(d, dt, k = 420) { let q = wrap(d - this.face); if (q > 180) q -= 360; const s = k * dt; this.face = wrap(this.face + Math.max(-s, Math.min(s, q))); }
+  turn(d, dt, k = 420) { let q = wrap(d - this.face); if (q > 180) q -= 360; const s = Math.min(k * dt, Math.abs(q) * (1 - Math.exp(-k * dt / 30)) + 12 * dt, Math.abs(q)); this.face = wrap(this.face + Math.sign(q) * s); } // quick at first, easing in at the end
   look(o) { return wrap(Math.atan2(o.y - this.y, o.x - this.x) * 57.2958); }
   follow(dt, v) { // true on arrival
-    let left = v * dt; for (let guard = 0; guard < 60; guard++) {
+    let left = v * dt; if (dt <= .12) { /* ease away from a stop, slow for tight corners, ease in on arrival */
+      if (!(this.t - this.gt < .35)) this.gv = 0; this.gt = this.t; const p = this.path?.[this.i]; let k = 1; if (p && !this.stair && p.f === this.f) { const dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy); if (d > .3) { const q = Math.abs((wrap(Math.atan2(dy, dx) * 57.2958 - this.face) + 180) % 360 - 180); if (q > 35) k = Math.max(.3, Math.cos((q - 35) / 57.2958)); } if (this.i === this.path.length - 1 && d < .5) k = Math.min(k, .45 + 1.1 * d); }
+      this.gv += (v * k - this.gv) * (1 - Math.exp(-dt * 9)); left = Math.max(this.gv, v * .12) * dt;
+    } for (let guard = 0; guard < 60; guard++) {
       if (!this.path) return true; const p = this.path[this.i]; if (!p) { this.path = null; return true; }
       if (this.stair) { const s = this.stair, need = (1 - s.k) * 3.4 / .55; if (left >= need) { left -= need; this.x = s.x1; this.y = s.y1; this.f = s.f1; this.z = this.f * FH; this.stair = null; this.i++; continue; } s.k += left * .55 / 3.4; this.x = s.x0 + (s.x1 - s.x0) * s.k; this.y = s.y0 + (s.y1 - s.y0) * s.k; this.z = (s.f0 + (s.f1 - s.f0) * Math.min(1, Math.max(0, s.k * 1.14 - .07))) * FH; this.turn(Math.atan2(s.y1 - s.y0, s.x1 - s.x0) * 57.2958, dt); return false; }
       if (p.f !== this.f) { this.stair = { k: 0, x0: this.x, y0: this.y, x1: p.x, y1: p.y, f0: this.f, f1: p.f }; continue; }
