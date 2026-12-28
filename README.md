@@ -141,6 +141,17 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 
 A controller also works in the menus and while watching: left stick moves the camera, right stick zooms, bumpers switch people, triggers switch zombies, A plays as whoever you are following. Embedded pages can be refused controller access by the browser; the GitHub Pages address is not embedded.
 
+### Skills, aims and the end
+
+Open **Bag**, then **You**.
+
+- **Skills:** fighting, shooting, building, lock picking, first aid, driving, keeping low and fitness, levels 0 to 10. They only grow by doing the thing, and each level changes a number the game already uses. Your work gives you a head start. Only people you play have these; residents get better at fighting by surviving, as before.
+- **Aims:** choose up to two at a time, such as living in a shelter you built, getting your family under one roof, clearing the streets round home or lasting thirty days. Progress is measured from the town itself. Reaching one steadies your nerves and goes in your story; it does not hand you anything.
+- **First steps:** a short list on your first day, ticked off as you do each thing. Shown once on each device.
+- **The end:** when you die or get out you see how long you lasted, what you did and what happened to you, all from the town's own record. **Save as a picture** makes a tall image to post.
+
+The code is in `js/skills.js`.
+
 ## Playing with friends
 
 Up to four people can play in one town, over the internet.
@@ -449,6 +460,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/chronicle.js    the permanent record: events, personal journals, hourly counts
     js/book.js         story, diary and numbers screens
     js/director.js     automatic camera and planned moves
+    js/skills.js       skills, aims and the summary at the end
     js/stream.js       stream mode: votes, events and the line to the chat helper
     tools/tiktok/      the chat helper (Node.js, AGPL-3.0)
     js/recorder.js     video recording, framing and captions

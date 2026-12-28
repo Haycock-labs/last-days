@@ -1,9 +1,10 @@
 // Close fighting: grabs and struggles, shoves, people knocked down, holding doors shut, running out of breath, and the dead that can only crawl.
+import { levelOf } from './skills.js';
 import { FH } from './world.js';
 const R = Math.random, hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const first = z => z.name.replace(/^(?!A )(\S+) .*/, '$1').replace(/^A /, 'a ');
 /* how fit somebody is, mostly their age */
-const fit = p => clamp(1.15 - Math.max(0, p.age - 28) * .012, .45, 1.1);
+const fit = p => clamp(1.15 - Math.max(0, p.age - 28) * .012, .45, 1.1) * (p.sk ? 1 + .05 * levelOf(p.sk.fit) : 1);
 export const Fights = {
   /* ---- breath: 1 is fresh, 0 is spent */
   breath(p, s) {

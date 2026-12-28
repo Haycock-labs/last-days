@@ -22,14 +22,14 @@ export const Picker = {
   hasKey(i) { return (this.p.inv?.[keyOf(i)] || 0) > 0; },
   /* start on a lock. The pick has to be at the right angle; how close you are shows in how far the lock will turn */
   pickLock(c, i) {
-    const p = this.p, K = kind(c), skill = (p.past === 'mechanic' ? 1.45 : 1) * (p.past === 'police' ? 1.2 : 1) * (p.gifts?.includes('handy') ? 1.15 : 1); this.cancel(); this.job('Picking the lock', 1e9, 'use', () => { }, { face: p.look(c), lock: 1 }); this.lock = { i, w: +(10 * skill / (K.hard || 1.35) + 2).toFixed(1), a: Math.round(R() * 150 - 75), n: p.inv.pick || 0, name: K.n, hard: K.hard === 3 ? 'Hard' : K.hard === 2 ? 'Tricky' : 'Simple', broke: 0 }; this.lockui?.(this.lock);
+    const p = this.p, K = kind(c), skill = (p.past === 'mechanic' ? 1.45 : 1) * (p.past === 'police' ? 1.2 : 1) * (p.gifts?.includes('handy') ? 1.15 : 1) * (1 + .06 * this.S.ob.lv(p, 'lock')); this.cancel(); this.job('Picking the lock', 1e9, 'use', () => { }, { face: p.look(c), lock: 1 }); this.lock = { i, w: +(10 * skill / (K.hard || 1.35) + 2).toFixed(1), a: Math.round(R() * 150 - 75), n: p.inv.pick || 0, name: K.n, hard: K.hard === 3 ? 'Hard' : K.hard === 2 ? 'Tricky' : 'Simple', broke: 0 }; this.lockui?.(this.lock);
   },
   lockWatch() { const L = this.lock; if (!L) return; const c = this.S.traffic.own[L.i], p = this.p; if (!this.busy?.lock || p.off || p.held > 0 || p.fell > 0 || !c || c.gone || c.drv || c.path || !c.lock) this.lockStop(); },
   lockStop() { if (!this.lock) return; this.lock = null; if (this.busy?.lock) { this.busy = null; this.idle(); } this.lockui?.(null); this.scan(); },
   /* what came of it: 'open', 'break' or 'stop' */
   lockDone(v) {
-    const L = this.lock, S = this.S, ob = S.ob, p = this.p; if (!L) return; const c = S.traffic.own[L.i]; if (v === 'stop') return this.lockStop(); if (v === 'break') { if (!(p.inv.pick > 0)) return this.lockStop(); if (--p.inv.pick <= 0) delete p.inv.pick; L.n = p.inv.pick || 0; L.broke++; ob.noise(p, 6); if (R() < .07 * (kind(c).hard || 1)) this.alarm(c); if (!L.n) { this.say('That was your last lock pick', 'bad'); this.lockStop(); } else this.lockui?.(L); return; }
-    if (v === 'open') { c.lock = 0; c.hot = 1; c.used = 1; ob.sound('cardoor', c, .5); if (this.whose(c) || ob.crisis < 2) this.steal(`a ${kind(c).n}`, S.w.homes[c.home]?.addr || 'where it was parked'); this.lockStop(); this.say('Unlocked', 'good'); }
+    const L = this.lock, S = this.S, ob = S.ob, p = this.p; if (!L) return; const c = S.traffic.own[L.i]; if (v === 'stop') return this.lockStop(); if (v === 'break') { if (!(p.inv.pick > 0)) return this.lockStop(); if (--p.inv.pick <= 0) delete p.inv.pick; L.n = p.inv.pick || 0; L.broke++; ob.gain(p, 'lock', .5); ob.noise(p, 6); if (R() < .07 * (kind(c).hard || 1)) this.alarm(c); if (!L.n) { this.say('That was your last lock pick', 'bad'); this.lockStop(); } else this.lockui?.(L); return; }
+    if (v === 'open') { c.lock = 0; c.hot = 1; c.used = 1; ob.sound('cardoor', c, .5); ob.gain(p, 'lock', 5 * (kind(c).hard || 1)); ob.tally(p, 'locks'); if (this.whose(c) || ob.crisis < 2) this.steal(`a ${kind(c).n}`, S.w.homes[c.home]?.addr || 'where it was parked'); this.lockStop(); this.say('Unlocked', 'good'); }
   },
   alarm(c) { const ob = this.S.ob; ob.sound('horn', c, .8, 3); ob.noise(c, 45); this.say('The alarm has gone off', 'bad'); },
   whose(c) { return c.home !== undefined && c.home !== this.p.home && !c.lost && this.S.P.some(q => q.home === c.home && !q.off?.dead && !q.off?.left); }
