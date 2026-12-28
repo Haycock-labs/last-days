@@ -25,14 +25,27 @@ export class Lighting {
     // contact occlusion outdoors from the height field
     const hb = this.blurH; for (const f of [0, 1]) for (let y = 0; y < LH; y++)for (let x = 0; x < LW; x++) { const i = y * LW + x; let v = e[f][i]; if (w.roomAt[f][Math.floor(y / LR) * W + Math.floor(x / LR)] < 0) v = f ? 1 : 1 - Math.min(.42, hb[i] * .16); this.sky[f * LW * LH + i] = Math.min(255, v * 255); }
   }
-  heights() {
-    const w = this.w, Hm = this.Hm = new Float32Array(SW * SH), max = (x0, y0, x1, y1, fn) => { for (let y = Math.max(0, Math.floor(y0 * SR)); y < Math.min(SH, y1 * SR); y++)for (let x = Math.max(0, Math.floor(x0 * SR)); x < Math.min(SW, x1 * SR); x++) { const h = fn((x + .5) / SR, (y + .5) / SR), i = y * SW + x; if (h > Hm[i]) Hm[i] = h; } };
+  /* how tall everything is, over the whole map or inside one box of it */
+  raise(X0 = 0, Y0 = 0, X1 = SW, Y1 = SH) {
+    const w = this.w, Hm = this.Hm, max = (x0, y0, x1, y1, fn) => { for (let y = Math.max(Y0, Math.floor(y0 * SR)); y < Math.min(Y1, y1 * SR); y++)for (let x = Math.max(X0, Math.floor(x0 * SR)); x < Math.min(X1, x1 * SR); x++) { const h = fn((x + .5) / SR, (y + .5) / SR), i = y * SW + x; if (h > Hm[i]) Hm[i] = h; } };
+    for (let y = Y0; y < Y1; y++) Hm.fill(0, y * SW + X0, y * SW + X1);
     const T = Math.tan(41 * Math.PI / 180); for (const h of w.houses) { const r = h.ridge === 'x'; max(h.x - .3, h.y - .3, h.x + h.w + .3, h.y + h.d + .3, (x, y) => h.ridge === 'flat' ? h.top + .3 : Math.max(0, h.top + T * ((r ? h.d : h.w) / 2 - Math.abs(r ? y - h.y - h.d / 2 : x - h.x - h.w / 2)))); }
     for (const [x, y, a, b, h] of w.boxes) max(x - a / 2, y - b / 2, x + a / 2, y + b / 2, () => h);
     const no = (x, y) => (Math.sin(x * 5.1 + y * 3.7) + Math.sin(y * 6.3 - x * 2.9)) * .5; for (const [x, y, r, h, pine, cut] of w.trees) if (!cut) max(x - r, y - r, x + r, y + r, (X, Y) => { const d = Math.hypot(X - x, Y - y) / (r * (1 + .18 * no(X, Y))); return d > 1 ? 0 : pine ? h * (1 - d * .85) : (no(X * 2.3, Y * 2.1) > .72 && d > .3 ? 0 : h * (1 - .35 * d * d)); });
-    // small blur for ambient occlusion
-    const b = this.blurH = new Float32Array(LW * LH), t = new Float32Array(LW * LH); for (let y = 0; y < LH; y++)for (let x = 0; x < LW; x++) { const X = Math.min(SW - 1, Math.floor((x + .5) * SR / LR)), Y = Math.min(SH - 1, Math.floor((y + .5) * SR / LR)); b[y * LW + x] = Math.min(2.6, Hm[Y * SW + X]); }
-    for (let p = 0; p < 2; p++) { for (let y = 0; y < LH; y++)for (let x = 0; x < LW; x++) { let s = 0; for (let k = -2; k <= 2; k++)s += b[y * LW + Math.min(LW - 1, Math.max(0, x + k))]; t[y * LW + x] = s / 5; } for (let y = 0; y < LH; y++)for (let x = 0; x < LW; x++) { let s = 0; for (let k = -2; k <= 2; k++)s += t[Math.min(LH - 1, Math.max(0, y + k)) * LW + x]; b[y * LW + x] = s / 5; } }
+  }
+  /* the same, softened, for the darkening at the foot of things */
+  soften(X0 = 0, Y0 = 0, X1 = LW, Y1 = LH) {
+    const P = 4, x0 = Math.max(0, X0 - P), y0 = Math.max(0, Y0 - P), x1 = Math.min(LW, X1 + P), y1 = Math.min(LH, Y1 + P), n = x1 - x0, m = y1 - y0, b = new Float32Array(n * m), t = new Float32Array(n * m), Hm = this.Hm;
+    for (let y = 0; y < m; y++)for (let x = 0; x < n; x++) b[y * n + x] = Math.min(2.6, Hm[Math.min(SH - 1, Math.floor((y + y0 + .5) * SR / LR)) * SW + Math.min(SW - 1, Math.floor((x + x0 + .5) * SR / LR))]);
+    for (let p = 0; p < 2; p++) { for (let y = 0; y < m; y++)for (let x = 0; x < n; x++) { let s = 0; for (let k = -2; k <= 2; k++)s += b[y * n + Math.min(n - 1, Math.max(0, x + k))]; t[y * n + x] = s / 5; } for (let y = 0; y < m; y++)for (let x = 0; x < n; x++) { let s = 0; for (let k = -2; k <= 2; k++)s += t[Math.min(m - 1, Math.max(0, y + k)) * n + x]; b[y * n + x] = s / 5; } }
+    for (let y = Y0; y < Y1; y++)for (let x = X0; x < X1; x++) this.blurH[y * LW + x] = b[(y - y0) * n + x - x0];
+  }
+  heights() { this.Hm = new Float32Array(SW * SH); this.raise(); this.blurH = new Float32Array(LW * LH); this.soften(); }
+  /* trees that have come down stop shading the ground. Only the patch round each one is worked out again. Returns the parts of the light map to send */
+  felled() {
+    const w = this.w, out = []; for (const q of w.trees) { if (!q[5] || q[6]) continue; q[6] = 1; const r = q[2] * 1.2 + .5; this.raise(...[(q[0] - r) * SR, (q[1] - r) * SR].map(v => Math.max(0, Math.floor(v))), Math.min(SW, Math.ceil((q[0] + r) * SR)), Math.min(SH, Math.ceil((q[1] + r) * SR)));
+      const R = r + 1.5, x0 = Math.max(0, Math.floor((q[0] - R) * LR)), y0 = Math.max(0, Math.floor((q[1] - R) * LR)), x1 = Math.min(LW, Math.ceil((q[0] + R) * LR)), y1 = Math.min(LH, Math.ceil((q[1] + R) * LR)); this.soften(x0, y0, x1, y1);
+      for (let y = y0; y < y1; y++)for (let x = x0; x < x1; x++) { if (w.roomAt[0][Math.floor(y / LR) * W + Math.floor(x / LR)] >= 0) continue; const i = y * LW + x, v = Math.min(255, (1 - Math.min(.42, this.blurH[i] * .16)) * 255); this.sky[i] = v; this.out[i * 4 + 3] = v; } out.push([x0, y0, x1 - x0, y1 - y0]); } return out;
   }
   /* one sweep along the sun: S(p) = max(H, S)(p toward sun) - drop */
   sun(dx, dy, tan) {

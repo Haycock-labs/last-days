@@ -240,6 +240,8 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 | Campfire | 2 | Keeps you warm for eight hours, longer if you feed it |
 | Home sign | 2 | Moves your home to where you put it |
 
+**Snapping.** Foundations line up beside each other. Walls, doorways and windows jump to the nearest free edge of a foundation, and free edges close by are marked in blue. Fences, gates and barricades join on to the end of a fence, shelter or wall that is already there. Green shows where the piece will go. Turn it to go round a corner.
+
 **Where you live.** While you play, a house picture shows where your home is and a bed picture shows where you sleep. Too far away to see, the house sits at the edge of the screen with the distance. To move, put a home sign in your own shelter or outside an empty house, or go into an empty house and choose *Make this your home*. Your partner and children come too, and if you lead a group everybody does. You cannot move into a house where people live, or into a public building still in use. The last bed you built or slept in is yours. There can be one camp outside buildings at a time.
 
 A shelter with walls all round, a door and a ceiling over every foundation is warm, and hides you from the dead unless they see you through a window. The dead cannot open doors or gates, but they batter whatever is in the way and it does give out. Pieces can be mended or taken down. Everything is saved with the town.
