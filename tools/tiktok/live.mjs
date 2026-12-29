@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 
 const PORT = 8317, HERE = path.dirname(fileURLToPath(import.meta.url)), CONFIG = path.join(HERE, 'config.json');
-const GAME = 'https://nextgenlabsuk.github.io/last-days/', LOCAL = process.env.GAME_DIR ? path.resolve(process.env.GAME_DIR) : ''; // GAME_DIR: use a copy of the game on this computer
-const ALLOWED = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`, 'https://nextgenlabsuk.github.io']), HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+const GAME = 'https://haycock-labs.github.io/last-days/', LOCAL = process.env.GAME_DIR ? path.resolve(process.env.GAME_DIR) : ''; // GAME_DIR: use a copy of the game on this computer
+const ALLOWED = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`, 'https://haycock-labs.github.io']), HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.zip': 'application/zip' };
 const LOG = path.join(HERE, 'helper-log.txt'), keep = t => { try { appendFileSync(LOG, t + '\n'); } catch { } };
 const say = t => { const l = `${new Date().toTimeString().slice(0, 8)}  ${t}`; console.log(l); keep(l); };
