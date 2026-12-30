@@ -9,6 +9,7 @@ export const HAND = [
   ['flare', 'Fire a flare', 'Everyone nearby sees it, the dead too', 'Tap where the flare should go up'],
   ['alarm', 'Car alarm', 'Loud. It draws the dead until it stops', 'Tap a parked or abandoned car'],
   ['radio', 'Radio message', 'Tell people to gather somewhere', 'Tap a public building: police, school, pub, shop, depot, surgery or farm'],
+  ['infect', 'Infect someone', 'Pick who gets bitten. It can start the outbreak', 'Tap a person, or pick from the list'],
   ['bell', 'School bell', 'Rings across town and pulls the dead to the school', '']
 ];
 const BELL = { x: 112, y: 66 }, WHAT = { food: 'food', meds: 'medicine', arms: 'weapons' };
@@ -16,12 +17,15 @@ export const Hand = {
   /* somewhere outdoors and dry, as near as possible to where you tapped */
   openNear(x, y) { const S = this.S, ok = (a, b) => a > 3 && b > 6 && a < W - 3 && b < H - 7 && S.w.roomAt[0][Math.floor(b) * W + Math.floor(a)] < 0 && S.nav.free(S.w.cell(a, b, 0)); for (let r = 0; r < 16; r += .7) for (let k = 0; k < (r ? 14 : 1); k++) { const a = k / 14 * 6.283 + r, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (ok(X, Y) && ok(X + .6, Y) && ok(X, Y + .6)) return [X, Y]; } return null; },
   near_(x, y) { const S = this.S, p = S.nav.place(x, y); return p >= 0 ? S.w.places[p].name : streetOf(x, y); },
+  /* why somebody cannot be picked to be bitten, or nothing if they can */
+  cantBite(p) { return !p ? 'Nobody there. Tap a person' : p.age < 18 ? 'Only adults can be picked' : p.hero ? 'Somebody is playing as them' : p.off?.dead || p.off?.left || p.off?.coming ? `${p.first} is not in town` : p.inf ? `${p.first} is already infected` : ''; },
   /* returns what happened, or what stopped it */
   act(kind, x, y) {
     const S = this.S; this.ht ??= 0; if (WHAT[kind]) { if ((this.drops || []).filter(d => d.air > 0).length > 2) return { no: 'Wait for the last ones to land' }; const q = this.openNear(x, y); if (!q) return { no: 'Nothing can land there' }; (this.drops ??= []).push({ k: kind, x: +q[0].toFixed(1), y: +q[1].toFixed(1), air: 11, n: kind === 'food' ? 40 : kind === 'meds' ? 6 : 0 }); this.sound('plane', { x: q[0], y: q[1], f: 0 }, .8, 6); return { ok: 'A plane is coming over' }; }
     if (kind === 'flare') { const q = this.openNear(x, y); if (!q) return { no: 'Not there' }; (this.flares ??= []).push({ x: q[0], y: q[1], t: 0 }); this.sound('flare', { x: q[0], y: q[1], f: 0 }, .7, 4); this.say(`A red flare has gone up over ${this.near_(q[0], q[1])}`, 1); this.called(q[0], q[1], 'flare'); return { ok: 'Flare up' }; }
     if (kind === 'alarm') { let b = null, bd = 7; for (const c of [...S.traffic.own.filter(c => !c.gone && !c.path && !c.wreck), ...this.wrecks.filter(w => w.kind !== 'bus')]) { const d = hyp(c.x - x, c.y - y); if (d < bd) { bd = d; b = c; } } if (!b) return { no: 'No car there. Tap closer to one' }; this.alarm = { x: b.x, y: b.y, h: b.h, t: 55, n: 0 }; this.say(`A car alarm is going off on ${streetOf(b.x, b.y)}`, 1); return { ok: 'Alarm on' }; }
     if (kind === 'radio') { const pl = S.nav.place(x, y), i = pl >= 0 ? S.w.homes.findIndex(h => h.camp && h.place === pl) : -1; if (i < 0) return { no: 'Tap a public building people could hold' }; const n = this.rally(i); return { ok: n ? `Sent. ${n} household${n > 1 ? 's are' : ' is'} going` : 'Sent. Nobody is going' }; }
+    if (kind === 'infect') { const p = S.P[x], no = this.cantBite(p); if (no) return { no }; const fresh = !this.started, was = this.first.infection; this.started = true; this.strangerBites(fresh ? 0 : 1, p); if (!fresh && was !== undefined) this.first.infection = was; return { ok: `${p.name} has been bitten${fresh ? '. This is how it starts' : ''}`, p }; }
     if (kind === 'bell') { this.ring = 60; this.say('The school bell is ringing', 1); return { ok: 'Ringing' }; } return { no: '' };
   },
   /* runs whether or not the outbreak has begun */
