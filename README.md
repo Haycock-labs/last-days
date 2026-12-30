@@ -182,6 +182,12 @@ Stand next to a fridge, cupboard, wardrobe, bathroom cabinet, bedside drawer, de
 - **Boots hold far more than you can.** A hatchback takes 150, an estate car 240, a van 450 and an army truck 800.
 - Your bag holds 20 without a backpack. Weapons go in your hands: one held and three spare.
 
+## Seeing doors, and how close the camera is
+
+Doors near you are outlined, even behind a wall or a roof. Yellow is a way in or out, thin white is a door inside, dashed is open and red is boarded up. Turn it off in the menu with **Outline doors**.
+
+**View** in the menu has Normal, Bigger and Biggest. You can also zoom with the mouse wheel, `+` and `-`, or by pinching, and the game remembers it. The camera cannot turn, because the buildings are pictures made from one side.
+
 ## Making things
 
 Open your bag and choose **Make**. Each thing shows what it needs and how much you have, and the list at the bottom says where to find it. What is in a car boot or crate close by counts too.
@@ -512,6 +518,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/rummage.js      your bag and everything you can open
     js/lead.js         asking people to join, and what you can tell them to do
     js/blueprint.js    rows, blueprints, changing walls and keypad locks
+    js/doors.js        outlines on the doors near you
     js/gear.js         backpacks, making things, and using what is in a boot close by
     js/keypad.js       the keypad window
     js/items.js        every item, and what each cupboard holds
