@@ -145,7 +145,7 @@ A controller also works in the menus and while watching: left stick moves the ca
 
 Open **Bag**, then **You**.
 
-- **Skills:** fighting, shooting, building, lock picking, first aid, driving, keeping low and fitness, levels 0 to 10. They only grow by doing the thing, and each level changes a number the game already uses. Your work gives you a head start. Only people you play have these; residents get better at fighting by surviving, as before.
+- **Skills:** fighting, shooting, building, crafting, lock picking, first aid, driving, keeping low and fitness, levels 0 to 10. They only grow by doing the thing, and each level changes a number the game already uses. Your work gives you a head start. Only people you play have these; residents get better at fighting by surviving, as before.
 - **Aims:** choose up to two at a time, such as living in a shelter you built, getting your family under one roof, clearing the streets round home or lasting thirty days. Progress is measured from the town itself. Reaching one steadies your nerves and goes in your story; it does not hand you anything.
 - **First steps:** a short list on your first day, ticked off as you do each thing. Shown once on each device.
 - **The end:** when you die or get out you see how long you lasted, what you did and what happened to you, all from the town's own record. **Save as a picture** makes a tall image to post.
@@ -177,8 +177,48 @@ Stand next to a fridge, cupboard, wardrobe, bathroom cabinet, bedside drawer, de
 - **Put things back:** anything can be stored in any box, 60 spaces each, or left on the floor.
 - **Keypad locks:** open your own cupboards, fridge or a crate you built and choose **Lock it**, then pick four numbers. The same code works on all your locks and your character always knows it, so it cannot be lost. Nobody in the town can open or break a locked box, and your household cannot eat from it. A friend playing with you can only get in if you tell them the code. Three wrong tries shuts the keypad for an hour. You can change the code or take the lock off.
 - **Taking what is not yours** is stealing if somebody sees. Shops charge until the town falls.
-- **Each thing does its own job:** 15 foods and four drinks with different values, bandages and first aid kits, painkillers, chocolate, paperbacks that calm you, a warm coat, a torch that lights the way and draws the dead, a rucksack with 12 more spaces, and loose rounds that load into the right gun.
-- Your bag holds 20. Weapons go in your hands: one held and three spare.
+- **Each thing does its own job:** 15 foods and four drinks with different values, bandages and first aid kits, painkillers, chocolate, paperbacks that calm you, a warm coat, a torch that lights the way and draws the dead, cloth and cord for making things, and loose rounds that load into the right gun.
+- **Backpacks are made, not found.** Open your bag and choose **Make**. A small backpack holds 15 more and takes 4 cloth and 1 cord. It can be made into a hiking backpack (30 more), and that into a frame backpack (50 more). It shows on your back. Cloth is in wardrobes and bedside drawers, or comes from cutting up a coat. Cord is in sheds, car boots and storage racks.
+- **Boots hold far more than you can.** A hatchback takes 150, an estate car 240, a van 450 and an army truck 800.
+- Your bag holds 20 without a backpack. Weapons go in your hands: one held and three spare.
+
+## Seeing doors, and how close the camera is
+
+Doors near you are outlined, even behind a wall or a roof. Yellow is a way in or out, thin white is a door inside, dashed is open and red is boarded up. Turn it off in the menu with **Outline doors**.
+
+**View** in the menu has Normal, Bigger and Biggest. You can also zoom with the mouse wheel, `+` and `-`, or by pinching, and the game remembers it. The camera cannot turn, because the buildings are pictures made from one side.
+
+## Climbing
+
+Face it and press `V`, or pick it from the list (the button on a phone, `A` on a controller).
+
+- **Low walls and hedges:** vault them. Run at one and you go straight over.
+- **Fences:** climb them. It takes longer and uses more stamina.
+- **Cars, benches and tables:** climb over. Not vans, lorries or buses.
+- **Windows:** go in or out. Somebody else's window has to be smashed, which is loud, can cut your hand, and people may see you. Boarded windows have to be cleared first. Broken ones you climb through just by walking at them.
+- **Upstairs windows:** a last way out. The drop hurts.
+
+If one of the dead grabs you half way, you end up back on the nearer side. The code is in `js/climb.js`.
+
+## Making things
+
+Open your bag and choose **Make**. Each thing shows what it needs and how much you have, and the list at the bottom says where to find it. What is in a car boot or crate close by counts too.
+
+| Material | Where from |
+|---|---|
+| Sticks | Any tree, by hand. Each tree gives again after a day |
+| Stones | By the river, in fields, and on gravel and dirt |
+| Cloth | Wardrobes, bedside drawers, storage racks, or cutting up a coat |
+| Cord | Sheds, car boots, storage racks, now and then from a tree, or made from cloth |
+| Scrap metal | Wrecked cars, under sinks, sheds, car boots and storage racks |
+| Planks | Trees, with a hatchet or an axe |
+
+- **By hand:** stone hatchet, stone knife, lock picks, wooden club, stone spear, backpacks, warm coat, bandages, first aid kits, cord.
+- **At a workbench:** axe, claw hammer, crowbar, spade, spiked club, kitchen knife, sledgehammer. Build a workbench for 6 planks (Build, then Outside), or use one in a garage or barn.
+- **A stone hatchet** cuts down trees, but takes half as long again as an axe and gives one plank less.
+- **Crafting** is a skill. It makes you quicker, and now and then something is left over.
+
+The code is in `js/gear.js`.
 
 ## Getting people to join you
 
@@ -250,6 +290,7 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 | Bed, crate | 2 each | Go on a foundation |
 | Fence, gate, barricade | 2 each | Go anywhere outdoors. You can see and fight over a barricade |
 | Campfire | 2 | Keeps you warm for eight hours, longer if you feed it |
+| Workbench | 6 | Goes outdoors or on a foundation. For making metal tools and weapons |
 | Lookout tower | 10 | Goes outdoors. Tells you which way the dead are coming from while you are within about 45 metres |
 | Home sign | 2 | Moves your home to where you put it |
 
@@ -258,6 +299,8 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 **Blueprints.** A small hut, long house, fenced yard and watch post are ready to use, and **Save my design** keeps a copy of what you have built near you, to use again in any town. Putting a blueprint down is free. Stand by it and choose **Build the next part**: planks are only used as each part goes up, and people with you make it quicker.
 
 **Change what you built.** Click or tap a wall or fence, or stand by it and choose **Change**. A wall can become a door or a window, a fence can become a gate, and either can be made stronger (three levels) or taken down for some planks back.
+
+**Building out of a car.** Planks in a car boot or a crate within 15 metres count as yours to build with, so there is no need to carry them. It works with your own car, or one you have taken and can open. The bar shows how many are in your bag and how many are in the car. Stand by a heap of planks with a car close by and choose **Load** to put them straight in.
 
 **Snapping.** Foundations line up beside each other. Walls, doorways and windows jump to the nearest free edge of a foundation, and free edges close by are marked in blue. Fences, gates and barricades join on to the end of a fence, shelter or wall that is already there. Green shows where the piece will go. Turn it to go round a corner.
 
@@ -487,6 +530,9 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/rummage.js      your bag and everything you can open
     js/lead.js         asking people to join, and what you can tell them to do
     js/blueprint.js    rows, blueprints, changing walls and keypad locks
+    js/climb.js        vaulting, fences and windows
+    js/doors.js        outlines on the doors near you
+    js/gear.js         backpacks, making things, and using what is in a boot close by
     js/keypad.js       the keypad window
     js/items.js        every item, and what each cupboard holds
     js/icons.js        the pictures of the items

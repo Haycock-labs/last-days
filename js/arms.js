@@ -4,6 +4,7 @@ const hyp = Math.hypot, pickR = L => L[Math.floor(Math.random() * L.length)], cl
 /* d: damage per blow, s: model in the hand; guns add hit chance, kill chance and reach */
 export const ARMS = {
   baton: { n: 'a baton', d: .28, s: 'bar' }, knife: { n: 'a kitchen knife', d: .34, s: 'blade' }, cleaver: { n: 'a meat cleaver', d: .42, s: 'blade' }, spade: { n: 'a spade', d: .44, s: 'spade' }, fork: { n: 'a garden fork', d: .44, s: 'spade' }, bat: { n: 'a cricket bat', d: .42, s: 'bat' }, hammer: { n: 'a claw hammer', d: .38, s: 'bar' }, crowbar: { n: 'a crowbar', d: .50, s: 'bar' }, axe: { n: 'an axe', d: .62, s: 'axe' }, sledge: { n: 'a sledgehammer', d: .66, s: 'axe' }, wrench: { n: 'a heavy wrench', d: .44, s: 'bar' },
+  hatchet: { n: 'a stone hatchet', d: .42, s: 'axe' }, flint: { n: 'a stone knife', d: .28, s: 'blade' }, club: { n: 'a wooden club', d: .36, s: 'bat' }, spear: { n: 'a stone spear', d: .44, s: 'spade' }, spiked: { n: 'a spiked club', d: .56, s: 'bat' },
   pistol: { n: 'a police pistol', d: .5, s: 'pistol', gun: 1, hit: .52, kill: .46, reach: 12, cd: 1.3, mag: 15 }, shotgun: { n: 'a shotgun', d: .5, s: 'long', gun: 1, hit: .74, kill: .70, reach: 8.5, cd: 2.3, mag: 10 }, rifle: { n: 'a rifle', d: .5, s: 'long', gun: 1, hit: .66, kill: .62, reach: 17, cd: 1.7, mag: 20 }
 };
 export const arm = k => ({ k, ...ARMS[k], ...(ARMS[k].gun ? { ammo: ARMS[k].mag } : {}) });

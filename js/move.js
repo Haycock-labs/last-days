@@ -36,7 +36,7 @@ export const Move = {
       this.sp = this.toward(this.sp, v * gate, fast ? M.accelRun : M.accel, fast ? M.stopRun : M.stop, s); this.vx = Math.cos(this.hd / D) * this.sp; this.vy = Math.sin(this.hd / D) * this.sp; const f = diff(this.hd, p.face); p.face = (p.face + f * (Math.abs(f) < 25 ? 1 : ease(24, s)) + 720) % 360; p.lead = on ? diff(to, p.face) : 0;
     }
     const dx = this.vx * s, dy = this.vy * s; p.state = 'go'; p.anim = 'walk'; p.act = { k: 'me', run }; p.doing = p.sneak ? 'Moving quietly' : run ? 'Running' : 'Walking'; p.path = null; p.going = this.hd;
-    const x0 = p.x, y0 = p.y, far = hyp(dx, dy); this.slide(p, dx, 0); this.slide(p, 0, dy); if (hyp(p.x - x0, p.y - y0) < far * .3) this.corner(p, dx, dy, far); if (far > 1e-4) { const got = hyp(p.x - x0, p.y - y0) / far; if (got < .7) { const k = Math.max(got, 1 - 9 * s); this.sp *= k; this.vx *= k; this.vy *= k; } } S.doorsNear(p); this.wedge(p, on && far > 1e-4 && hyp(p.x - x0, p.y - y0) < far * .12, s); p.z = p.f * FH; if (!on && this.sp < .12) { this.halt(); this.idle(); }
+    const x0 = p.x, y0 = p.y, far = hyp(dx, dy); this.slide(p, dx, 0); this.slide(p, 0, dy); if (hyp(p.x - x0, p.y - y0) < far * .3) this.corner(p, dx, dy, far); if (far > 1e-4) { const got = hyp(p.x - x0, p.y - y0) / far; if (got < .7) { const k = Math.max(got, 1 - 9 * s); this.sp *= k; this.vx *= k; this.vy *= k; } } S.doorsNear(p); if (on && far > 1e-4 && this.autoOver(p, hyp(p.x - x0, p.y - y0) < far * .55, run, s)) return; this.wedge(p, on && far > 1e-4 && hyp(p.x - x0, p.y - y0) < far * .12, s); p.z = p.f * FH; if (!on && this.sp < .12) { this.halt(); this.idle(); }
     if (run && (this.ns = (this.ns || 0) - s) < 0) { this.ns = 1.1; if (S.ob.started) S.ob.noise(p, 7); }
   }
 };
