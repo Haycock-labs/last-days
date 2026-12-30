@@ -9,7 +9,7 @@ const ring = (w, d, mid_) => { const L = []; for (let x = 0; x < w; x += 2) { L.
 const TPL = { hut: house(4, 4), long: house(8, 4), yard: ring(10, 8), post: ring(6, 6, 'tower') }, cost = L => L.reduce((a, q) => a + PIECES[q.k].wood, 0);
 export const own = () => { try { const o = JSON.parse(localStorage[OWN] || 'null'); return o && Array.isArray(o.L) && o.L.length && o.L.every(q => PIECES[q.k]) ? o : null; } catch { return null; } };
 export const tpl = k => k === 'bp:own' ? own() : TPL[k.slice(3)];
-export const GROUPS = [['Shelter', ['found', 'wall', 'door', 'window', 'ceil', 'bed', 'crate', 'home']], ['Outside', ['fence', 'gate', 'barr', 'tower', 'fire']], ['Blueprints', ['bp:hut', 'bp:long', 'bp:yard', 'bp:post', 'bp:own', 'bp:save']]];
+export const GROUPS = [['Shelter', ['found', 'wall', 'door', 'window', 'ceil', 'bed', 'crate', 'home']], ['Outside', ['fence', 'gate', 'barr', 'bench', 'tower', 'fire']], ['Blueprints', ['bp:hut', 'bp:long', 'bp:yard', 'bp:post', 'bp:own', 'bp:save']]];
 export const groupOf = k => GROUPS.findIndex(g => g[1].includes(k)); export const shown = k => k !== 'bp:own' || !!own();
 export const woodOf = k => k === 'bp:save' ? 0 : k.startsWith('bp:') ? cost(tpl(k)?.L || []) : PIECES[k].wood;
 const RUNS = new Set(['found', 'wall', 'window', 'ceil', 'fence', 'barr']);
@@ -24,7 +24,7 @@ export const Plans = {
     if (q.k === 'found') return this.whySlab(q, p); if (q.k === 'tower') return this.whyTower(q, p); if (!q.ax) return null; const L = parts(q); if (L.every(o => this.wk.has(key(o)))) return 'There is one there already';
     for (const o of L) if (!this.wk.has(key(o))) { if (PIECES[q.k].on ? this.at_(o) : this.whyEdge(o, p, q)) return PIECES[q.k].on ? 'Something is there already' : this.whyEdge(o, p, q); } return null;
   },
-  whyTower(o, p) { const w = this.S.w; if (o.x < 3 || o.y < 8 || o.x > W - 4 || o.y > H - 9) return 'Too close to the edge'; if (inRoad(o.x, o.y)) return 'Not in the road'; for (const a of [-.6, 0, .6]) for (const b of [-.6, 0, .6]) { const i = Math.floor(o.y + b) * W + Math.floor(o.x + a); if (w.roomAt[0][i] >= 0) return 'Outdoors only'; if (this.theirs(w.placeAt[i], p)) return 'That is somebody else\'s garden'; if (!this.S.nav.free(w.cell(o.x + a, o.y + b, 0))) return 'No room there'; } return this.slabAt(o) ? 'Not on a wooden floor' : this.goods.some(g => hyp(g.x - o.x, g.y - o.y) < 2) ? 'Something is there already' : null; },
+  whyTower(o, p) { const w = this.S.w; if (o.x < 3 || o.y < 8 || o.x > W - 4 || o.y > H - 9) return 'Too close to the edge'; if (inRoad(o.x, o.y)) return 'Not in the road'; for (const a of [-.6, 0, .6]) for (const b of [-.6, 0, .6]) { const i = Math.floor(o.y + b) * W + Math.floor(o.x + a); if (w.roomAt[0][i] >= 0) return 'Outdoors only'; if (this.theirs(w.placeAt[i], p)) return 'That is somebody else\'s garden'; if (!this.S.nav.free(w.cell(o.x + a, o.y + b, 0))) return 'No room there'; } return this.slabAt(o) && o.k !== 'bench' ? 'Not on a wooden floor' : this.goods.some(g => hyp(g.x - o.x, g.y - o.y) < 2) ? 'Something is there already' : null; },
   addPlans(L) { const g = this.pg = Math.max(this.pg || 0, ...this.plans.map(q => q.g)) + 1; for (const q of L) if (this.plans.length < 400 && !this.plans.some(o => same(o, q))) this.plans.push({ ...bare(q), g }); return g; },
   dropPlan(q) { this.plans = this.plans.filter(o => o !== q); },
   /* would this leave you standing in a pocket with no way out? */

@@ -7,6 +7,7 @@ export const SKILLS = {
   fight: { n: 'Fighting', d: l => `Blows land more often (+${Math.round(l * 2.2)}%)`, how: 'Hit the dead' },
   shoot: { n: 'Shooting', d: l => `Shots stray ${Math.round(l * 4.5)}% less`, how: 'Hit what you shoot at' },
   build: { n: 'Building', d: l => `${Math.round(l * 8)}% quicker, and saves 1 plank in ${Math.round(20 / l)}`, how: 'Build, board up, chop trees' },
+  craft: { n: 'Crafting', d: l => `Makes things ${Math.round(l * 6)}% quicker, and something is left over ${Math.round(l * 5)}% of the time`, how: 'Make things' },
   lock: { n: 'Lock picking', d: l => `Locks forgive you ${Math.round(l * 6)}% more`, how: 'Open locked cars' },
   aid: { n: 'First aid', d: l => `Dressings heal ${Math.round(l * 2.5)}% more health, ${Math.round(l * 10)}% quicker`, how: 'Dress wounds' },
   drive: { n: 'Driving', d: l => `Tyres hold ${Math.round(l * 2)}% better, knocks do ${Math.round(l * 5)}% less damage`, how: 'Drive' },
@@ -15,7 +16,7 @@ export const SKILLS = {
 };
 export const need = l => 2 * l * (l + 1), TOP = 10;
 export const levelOf = x => { let l = 0; while (l < TOP && x >= need(l + 1)) l++; return l; };
-const START = { joiner: { build: 3 }, mechanic: { lock: 3, drive: 2 }, nurse: { aid: 4 }, police: { shoot: 3, fight: 2, drive: 1 } }, GIFTS = { sharp: { shoot: 1 }, handy: { build: 1, lock: 1 } };
+const START = { joiner: { build: 3, craft: 2 }, mechanic: { craft: 2, lock: 3, drive: 2 }, nurse: { aid: 4 }, police: { shoot: 3, fight: 2, drive: 1 } }, GIFTS = { sharp: { shoot: 1 }, handy: { build: 1, craft: 1, lock: 1 } };
 /* what somebody can do before you ever play them, from their work and what they have been through */
 export function begin(p) {
   if (p.sk) return; const t = (p.job?.t || '').toLowerCase(), w = p.job?.w, k = p.past || (/joiner|builder|carpent/.test(t) ? 'joiner' : /mechanic/.test(t) ? 'mechanic' : /nurse|doctor|gp|paramedic/.test(t) ? 'nurse' : w === 'police' ? 'police' : ''), s = p.sk = {}; for (const id in SKILLS) { let l = START[k]?.[id] || 0; for (const g of p.gifts || []) l += GIFTS[g]?.[id] || 0; s[id] = l ? need(l) : 0; } s.fight = Math.max(s.fight, Math.min(60, (p.kills || 0) * 3)); p.tal ??= {};
@@ -37,7 +38,7 @@ export const AIMS = {
 export const Skills = {
   lv(p, k) { return p.sk ? levelOf(p.sk[k] || 0) : 0; },
   gain(p, k, n) {
-    if (!p?.sk || p.off) return; const was = levelOf(p.sk[k]); if (was >= TOP) return; p.sk[k] = Math.round((p.sk[k] + n) * 100) / 100; const l = levelOf(p.sk[k]); if (l > was) { const h = this.S.heroes.find(h => h.p === p); h?.say(`${SKILLS[k].n} is now level ${l}. ${SKILLS[k].d(l)}`, 'good'); if (l === 5 || l === TOP) this.S.remember(p, `Got ${l === TOP ? 'as good as anybody could be' : 'good'} at ${SKILLS[k].n.toLowerCase()}`, .5, undefined, 'good'); }
+    if (!p?.sk || p.off) return; const was = levelOf(p.sk[k] || 0); if (was >= TOP) return; p.sk[k] = Math.round(((p.sk[k] || 0) + n) * 100) / 100; const l = levelOf(p.sk[k]); if (l > was) { const h = this.S.heroes.find(h => h.p === p); h?.say(`${SKILLS[k].n} is now level ${l}. ${SKILLS[k].d(l)}`, 'good'); if (l === 5 || l === TOP) this.S.remember(p, `Got ${l === TOP ? 'as good as anybody could be' : 'good'} at ${SKILLS[k].n.toLowerCase()}`, .5, undefined, 'good'); }
   },
   tally(p, k, n = 1) { if (p?.sk) (p.tal ??= {})[k] = Math.round((p.tal[k] || 0) * 100 + n * 100) / 100; },
   /* ---- aims: two at a time */

@@ -145,7 +145,7 @@ A controller also works in the menus and while watching: left stick moves the ca
 
 Open **Bag**, then **You**.
 
-- **Skills:** fighting, shooting, building, lock picking, first aid, driving, keeping low and fitness, levels 0 to 10. They only grow by doing the thing, and each level changes a number the game already uses. Your work gives you a head start. Only people you play have these; residents get better at fighting by surviving, as before.
+- **Skills:** fighting, shooting, building, crafting, lock picking, first aid, driving, keeping low and fitness, levels 0 to 10. They only grow by doing the thing, and each level changes a number the game already uses. Your work gives you a head start. Only people you play have these; residents get better at fighting by surviving, as before.
 - **Aims:** choose up to two at a time, such as living in a shelter you built, getting your family under one roof, clearing the streets round home or lasting thirty days. Progress is measured from the town itself. Reaching one steadies your nerves and goes in your story; it does not hand you anything.
 - **First steps:** a short list on your first day, ticked off as you do each thing. Shown once on each device.
 - **The end:** when you die or get out you see how long you lasted, what you did and what happened to you, all from the town's own record. **Save as a picture** makes a tall image to post.
@@ -181,6 +181,26 @@ Stand next to a fridge, cupboard, wardrobe, bathroom cabinet, bedside drawer, de
 - **Backpacks are made, not found.** Open your bag and choose **Make**. A small backpack holds 15 more and takes 4 cloth and 1 cord. It can be made into a hiking backpack (30 more), and that into a frame backpack (50 more). It shows on your back. Cloth is in wardrobes and bedside drawers, or comes from cutting up a coat. Cord is in sheds, car boots and storage racks.
 - **Boots hold far more than you can.** A hatchback takes 150, an estate car 240, a van 450 and an army truck 800.
 - Your bag holds 20 without a backpack. Weapons go in your hands: one held and three spare.
+
+## Making things
+
+Open your bag and choose **Make**. Each thing shows what it needs and how much you have, and the list at the bottom says where to find it. What is in a car boot or crate close by counts too.
+
+| Material | Where from |
+|---|---|
+| Sticks | Any tree, by hand. Each tree gives again after a day |
+| Stones | By the river, in fields, and on gravel and dirt |
+| Cloth | Wardrobes, bedside drawers, storage racks, or cutting up a coat |
+| Cord | Sheds, car boots, storage racks, now and then from a tree, or made from cloth |
+| Scrap metal | Wrecked cars, under sinks, sheds, car boots and storage racks |
+| Planks | Trees, with a hatchet or an axe |
+
+- **By hand:** stone hatchet, stone knife, lock picks, wooden club, stone spear, backpacks, warm coat, bandages, first aid kits, cord.
+- **At a workbench:** axe, claw hammer, crowbar, spade, spiked club, kitchen knife, sledgehammer. Build a workbench for 6 planks (Build, then Outside), or use one in a garage or barn.
+- **A stone hatchet** cuts down trees, but takes half as long again as an axe and gives one plank less.
+- **Crafting** is a skill. It makes you quicker, and now and then something is left over.
+
+The code is in `js/gear.js`.
 
 ## Getting people to join you
 
@@ -252,6 +272,7 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 | Bed, crate | 2 each | Go on a foundation |
 | Fence, gate, barricade | 2 each | Go anywhere outdoors. You can see and fight over a barricade |
 | Campfire | 2 | Keeps you warm for eight hours, longer if you feed it |
+| Workbench | 6 | Goes outdoors or on a foundation. For making metal tools and weapons |
 | Lookout tower | 10 | Goes outdoors. Tells you which way the dead are coming from while you are within about 45 metres |
 | Home sign | 2 | Moves your home to where you put it |
 
