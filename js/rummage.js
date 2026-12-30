@@ -1,9 +1,9 @@
 // Your bag and everything you can open: searching furniture, taking things out, putting things in, and what each thing does when you use it.
-import { ARMS, arm } from './arms.js'; import { kind } from './vehicles.js'; import { ITEMS, CATS, WHAT, weight, isArm, move, pack } from './items.js';
+import { ARMS, arm } from './arms.js'; import { kind } from './vehicles.js'; import { PACKS, packOf } from './gear.js'; import { ITEMS, CATS, WHAT, weight, isArm, move, pack } from './items.js';
 const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), cap = s => s[0].toUpperCase() + s.slice(1), HOLDS = 60, low = s => s[0].toLowerCase() + s.slice(1);
 const many = (k, n) => n > 1 ? `${ITEMS[k].n} x${n}` : ITEMS[k].n;
 export const Rummage = {
-  room() { return 20 + (this.p.sack ? 12 : 0); },
+  room() { return 20 + (PACKS[this.p.sack | 0]?.more || 0); },
   load() { const v = pack(this.p) && this.p.inv; let n = 0; for (const k in v) n += weight(k) * v[k]; return Math.round(n * 10) / 10; },
   space(k) { return isArm(k) ? 3 + (this.p.weapon?.k ? 0 : 1) - (this.p.spare?.length || 0) : Math.floor((this.room() - this.load() + 1e-6) / weight(k)); },
   fits(c) { return Math.max(0, this.space(WHAT[c])); },
@@ -43,7 +43,7 @@ export const Rummage = {
     const p = this.p, ob = this.S.ob; if (b && b.kind === 'body') b = null; if (b && this.lockOn(b)) return 0; if (isArm(k)) { const a = k.slice(2), held = p.weapon?.k === a; if (!held && !p.spare.includes(a)) return 0; const am = ARMS[a].gun ? held ? p.weapon.ammo : p.ammo_?.[a] ?? 0 : 0; if (!b && !p.f) { this.dropArm(held ? -1 : p.spare.indexOf(a)); return 1; } if (held) { p.weapon = null; if (p.spare.length) { const [x, ...r] = p.spare; this.wield(x, r); } } else p.spare.splice(p.spare.indexOf(a), 1); if (p.ammo_) delete p.ammo_[a]; const to = b ? (k, n) => ob.in_(b, k, n) : (k, n) => ob.lay_(p, k, n); to(k, 1); if (am > 0) to('r:' + a, am); return 1; }
     n = Math.min(n, p.inv[k] || 0); if (n < 1) return 0; if (b) { const room = Math.floor((this.holds(b) - ob.room_(b)) / weight(k)); if (room < 1) { this.say(`The ${b.n} is full`, 'bad'); return 0; } n = Math.min(n, room); } if (k === 'plank' && !b && !p.f) ob.spill(p.x + Math.cos(p.face / 57.3) * .7, p.y + Math.sin(p.face / 57.3) * .7, n); else if (b) ob.in_(b, k, n); else ob.lay_(p, k, n); move(p.inv, k, -n); if (k === 'torch' && !p.inv.torch) p.lit = 0; ob.sound('take', p, .25); return n;
   },
-  putAll(b) { const p = this.p; let n = 0; for (const [k, m] of Object.entries(p.inv)) if (ITEMS[k].c) n += this.put(b, k, m); this.say(n ? `Put away ${n} thing${n > 1 ? 's' : ''}` : 'Nothing to put away', n ? 'good' : ''); },
+  putAll(b) { const p = this.p; let n = 0; for (const [k, m] of Object.entries(p.inv)) if (ITEMS[k].c || k === 'cloth' || k === 'cord') n += this.put(b, k, m); this.say(n ? `Put away ${n} thing${n > 1 ? 's' : ''}` : 'Nothing to put away', n ? 'good' : ''); },
   /* loose rounds go into the gun they fit */
   feed() { const p = this.p; for (const g of ['pistol', 'shotgun', 'rifle']) { const n = p.inv['r:' + g]; if (!n) continue; if (p.weapon?.k === g) p.weapon.ammo += n; else if (p.spare?.includes(g)) (p.ammo_ ??= {})[g] = (p.ammo_[g] ?? 0) + n; else continue; delete p.inv['r:' + g]; if (p.weapon?.k === g) (p.ammo_ ??= {})[g] = p.weapon.ammo; } },
   /* what is in the bag, for the window */
@@ -51,7 +51,7 @@ export const Rummage = {
   about(k) {
     const I = ITEMS[k], q = v => v >= .5 ? 'filling' : v >= .35 ? 'a decent meal' : 'a snack'; if (I.arm) { const w = ARMS[I.arm]; return w.gun ? 'Loud' : w.d > .5 ? 'Heavy. Slow and hard' : w.d > .36 ? 'A solid blow' : 'Quick, but light'; } if (I.d) return I.d; if (I.c === 'food') return cap(q(I.h)) + (I.t ? ', and a little to drink' : ''); if (I.c === 'water') return I.s ? 'Takes the edge off' : I.h ? 'Drink, and some food in it' : 'Something to drink'; if (I.c === 'meds') return k === 'kit' ? 'Closes a bad wound' : 'Closes a small wound'; return 'For boarding up and building';
   },
-  verb(k) { const I = ITEMS[k], p = this.p; if (k === 'torch') return p.lit ? 'Switch off' : 'Switch on'; if (k === 'sack' && p.sack || k === 'coat' && (p.coat ?? .5) >= 1) return ''; return I.use || { food: 'Eat', water: 'Drink', meds: 'Use' }[I.c] || ''; },
+  verb(k) { const I = ITEMS[k], p = this.p; if (k === 'torch') return p.lit ? 'Switch off' : 'Switch on'; if (packOf(k) > 0 && (p.sack || 0) >= packOf(k) || k === 'coat' && (p.coat ?? .5) >= 1) return ''; return I.use || { food: 'Eat', water: 'Drink', meds: 'Use' }[I.c] || ''; },
   /* the best thing in the bag for the job: eat what goes off first, dress a small cut with a bandage */
   best(c) { const p = this.p, L = Object.keys(ITEMS).filter(k => ITEMS[k].c === c && p.inv[k] > 0); if (c === 'meds') return (p.hp ?? 1) < .7 || !p.inv.band ? L.at(-1) : 'band'; return L[0]; },
   use(k) {
@@ -60,6 +60,6 @@ export const Rummage = {
     if (I.c === 'meds') { if ((p.hp ?? 1) > .97 && !p.hurt) return this.say('Not hurt'); return this.job('Dressing the wound', 3.5, 'treat', () => { if (!eat()) return; p.hp = Math.min(1, (p.hp ?? 1) + I.heal + (p.past === 'nurse' ? .18 : 0) + .025 * S.ob.lv(p, 'aid')); p.tended = S.min; if (p.hurt) { p.hurt.sev -= k === 'kit' ? .55 : .35; if (p.hurt.sev <= 0) p.hurt = null; } this.say(p.inf ? 'Bandaged. It will not stop the infection' : 'Bandaged', p.inf ? 'bad' : 'good'); }); }
     if (k === 'pills') return this.job('Taking painkillers', 1.4, 'drink', () => { if (!eat()) return; N.stress = clamp(N.stress - .3); N.fear = clamp((N.fear || 0) - .25); p.hp = Math.min(1, (p.hp ?? 1) + .06); this.say('That takes the edge off', 'good'); }); if (k === 'choc') return this.job('Eating', 1.6, 'snack', () => { if (!eat()) return; N.hunger = clamp(N.hunger - .12); N.stress = clamp(N.stress - .12); });
     if (k === 'book') { if (S.ob.zeds.some(z => z.f === p.f && hyp(z.x - p.x, z.y - p.y) < 12)) return this.say('Not now', 'bad'); N.stress = clamp(N.stress - .22); N.bored = clamp(N.bored - .5); N.fear = clamp((N.fear || 0) - .15); this.wait(30); p.doing = 'Reading'; return; }
-    if (k === 'torch') { p.lit = p.lit ? 0 : 1; return this.say(p.lit ? 'Torch on. The dead can see it too' : 'Torch off'); } if (k === 'coat') { if ((p.coat ?? .5) >= 1) return this.say('Your coat is as warm as any'); eat(); p.coat = 1; return this.say('Warm', 'good'); } if (k === 'sack') { if (p.sack) return; eat(); p.sack = 1; return this.say('Room for 12 more things', 'good'); }
+    if (k === 'torch') { p.lit = p.lit ? 0 : 1; return this.say(p.lit ? 'Torch on. The dead can see it too' : 'Torch off'); } if (k === 'coat') { if ((p.coat ?? .5) >= 1) return this.say('Your coat is as warm as any'); eat(); p.coat = 1; return this.say('Warm', 'good'); } if (packOf(k) > 0) { const lv = packOf(k), old = p.sack; if ((old || 0) >= lv) return; eat(); p.sack = lv; if (old) move(p.inv, PACKS[old].k, 1); return this.say(`Room for ${PACKS[lv].more} more things`, 'good'); }
   }
 };

@@ -177,8 +177,10 @@ Stand next to a fridge, cupboard, wardrobe, bathroom cabinet, bedside drawer, de
 - **Put things back:** anything can be stored in any box, 60 spaces each, or left on the floor.
 - **Keypad locks:** open your own cupboards, fridge or a crate you built and choose **Lock it**, then pick four numbers. The same code works on all your locks and your character always knows it, so it cannot be lost. Nobody in the town can open or break a locked box, and your household cannot eat from it. A friend playing with you can only get in if you tell them the code. Three wrong tries shuts the keypad for an hour. You can change the code or take the lock off.
 - **Taking what is not yours** is stealing if somebody sees. Shops charge until the town falls.
-- **Each thing does its own job:** 15 foods and four drinks with different values, bandages and first aid kits, painkillers, chocolate, paperbacks that calm you, a warm coat, a torch that lights the way and draws the dead, a rucksack with 12 more spaces, and loose rounds that load into the right gun.
-- Your bag holds 20. Weapons go in your hands: one held and three spare.
+- **Each thing does its own job:** 15 foods and four drinks with different values, bandages and first aid kits, painkillers, chocolate, paperbacks that calm you, a warm coat, a torch that lights the way and draws the dead, cloth and cord for making things, and loose rounds that load into the right gun.
+- **Backpacks are made, not found.** Open your bag and choose **Make**. A small backpack holds 15 more and takes 4 cloth and 1 cord. It can be made into a hiking backpack (30 more), and that into a frame backpack (50 more). It shows on your back. Cloth is in wardrobes and bedside drawers, or comes from cutting up a coat. Cord is in sheds, car boots and storage racks.
+- **Boots hold far more than you can.** A hatchback takes 150, an estate car 240, a van 450 and an army truck 800.
+- Your bag holds 20 without a backpack. Weapons go in your hands: one held and three spare.
 
 ## Getting people to join you
 
@@ -258,6 +260,8 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 **Blueprints.** A small hut, long house, fenced yard and watch post are ready to use, and **Save my design** keeps a copy of what you have built near you, to use again in any town. Putting a blueprint down is free. Stand by it and choose **Build the next part**: planks are only used as each part goes up, and people with you make it quicker.
 
 **Change what you built.** Click or tap a wall or fence, or stand by it and choose **Change**. A wall can become a door or a window, a fence can become a gate, and either can be made stronger (three levels) or taken down for some planks back.
+
+**Building out of a car.** Planks in a car boot or a crate within 15 metres count as yours to build with, so there is no need to carry them. It works with your own car, or one you have taken and can open. The bar shows how many are in your bag and how many are in the car. Stand by a heap of planks with a car close by and choose **Load** to put them straight in.
 
 **Snapping.** Foundations line up beside each other. Walls, doorways and windows jump to the nearest free edge of a foundation, and free edges close by are marked in blue. Fences, gates and barricades join on to the end of a fence, shelter or wall that is already there. Green shows where the piece will go. Turn it to go round a corner.
 
@@ -487,6 +491,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/rummage.js      your bag and everything you can open
     js/lead.js         asking people to join, and what you can tell them to do
     js/blueprint.js    rows, blueprints, changing walls and keypad locks
+    js/gear.js         backpacks, making things, and using what is in a boot close by
     js/keypad.js       the keypad window
     js/items.js        every item, and what each cupboard holds
     js/icons.js        the pictures of the items

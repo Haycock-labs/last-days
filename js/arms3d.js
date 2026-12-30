@@ -1,7 +1,7 @@
 // The shape of every weapon and tool that people hold. Built here from tubes, plates and boxes; no model files.
 // Everything is in metres. x runs along the weapon from the right hand, y across it (up, for a gun), z through its thickness.
 const WOOD = 9, STEEL = 10, BLACK = 11, WILLOW = 12, sub = (a, b) => a.map((v, i) => v - b[i]), cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nz = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); };
-class Shape {
+export class Shape {
   constructor() { this.V = []; this.I = []; }
   face(L, m, N) { const b = this.V.length, n = N || nz(cr(sub(L[1], L[0]), sub(L[2], L[0]))); for (const p of L) this.V.push([p, n, m]); for (let i = 1; i < L.length - 1; i++) this.I.push(b, b + i, b + i + 1); return this; }
   /* a box with the edges taken off */
