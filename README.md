@@ -318,6 +318,7 @@ The **Step in** button lets you set things off. You choose what and where; what 
 - **Flare:** people on their own may come to see who else does. The dead come too.
 - **Car alarm:** tap a parked or abandoned car. Somebody may go out and stop it.
 - **Radio message:** tap a public building. Each household decides whether to believe it.
+- **Infect someone:** tap a person, or pick from the list. They get bitten and turn hours later, like anybody else. Before the outbreak this starts it, with only the person you chose. Adults only, and not somebody a player is playing as.
 - **School bell:** pulls the dead across town to the school, even from a door they are hammering on.
 
 It works before the outbreak as well. Everything goes in the events and the diary. The code is in `js/hand.js`.
