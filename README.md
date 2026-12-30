@@ -188,6 +188,18 @@ Doors near you are outlined, even behind a wall or a roof. Yellow is a way in or
 
 **View** in the menu has Normal, Bigger and Biggest. You can also zoom with the mouse wheel, `+` and `-`, or by pinching, and the game remembers it. The camera cannot turn, because the buildings are pictures made from one side.
 
+## Climbing
+
+Face it and press `V`, or pick it from the list (the button on a phone, `A` on a controller).
+
+- **Low walls and hedges:** vault them. Run at one and you go straight over.
+- **Fences:** climb them. It takes longer and uses more stamina.
+- **Cars, benches and tables:** climb over. Not vans, lorries or buses.
+- **Windows:** go in or out. Somebody else's window has to be smashed, which is loud, can cut your hand, and people may see you. Boarded windows have to be cleared first. Broken ones you climb through just by walking at them.
+- **Upstairs windows:** a last way out. The drop hurts.
+
+If one of the dead grabs you half way, you end up back on the nearer side. The code is in `js/climb.js`.
+
 ## Making things
 
 Open your bag and choose **Make**. Each thing shows what it needs and how much you have, and the list at the bottom says where to find it. What is in a car boot or crate close by counts too.
@@ -518,6 +530,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/rummage.js      your bag and everything you can open
     js/lead.js         asking people to join, and what you can tell them to do
     js/blueprint.js    rows, blueprints, changing walls and keypad locks
+    js/climb.js        vaulting, fences and windows
     js/doors.js        outlines on the doors near you
     js/gear.js         backpacks, making things, and using what is in a boot close by
     js/keypad.js       the keypad window
