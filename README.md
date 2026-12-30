@@ -175,6 +175,7 @@ Stand next to a fridge, cupboard, wardrobe, bathroom cabinet, bedside drawer, de
 
 - **It is the same food the town lives on.** Meals, water, planks, medicine and weapons in a building are the ones the people there use. Empty a fridge and that household goes hungry; fill it and they eat. When people use things up, they go from the shelves.
 - **Put things back:** anything can be stored in any box, 60 spaces each, or left on the floor.
+- **Keypad locks:** open your own cupboards, fridge or a crate you built and choose **Lock it**, then pick four numbers. The same code works on all your locks and your character always knows it, so it cannot be lost. Nobody in the town can open or break a locked box, and your household cannot eat from it. A friend playing with you can only get in if you tell them the code. Three wrong tries shuts the keypad for an hour. You can change the code or take the lock off.
 - **Taking what is not yours** is stealing if somebody sees. Shops charge until the town falls.
 - **Each thing does its own job:** 15 foods and four drinks with different values, bandages and first aid kits, painkillers, chocolate, paperbacks that calm you, a warm coat, a torch that lights the way and draws the dead, a rucksack with 12 more spaces, and loose rounds that load into the right gun.
 - Your bag holds 20. Weapons go in your hands: one held and three spare.
@@ -249,7 +250,14 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 | Bed, crate | 2 each | Go on a foundation |
 | Fence, gate, barricade | 2 each | Go anywhere outdoors. You can see and fight over a barricade |
 | Campfire | 2 | Keeps you warm for eight hours, longer if you feed it |
+| Lookout tower | 10 | Goes outdoors. Tells you which way the dead are coming from while you are within about 45 metres |
 | Home sign | 2 | Moves your home to where you put it |
+
+**Drag to build.** Hold the mouse or a finger on the ground and drag to lay a whole row of walls, fences or foundations, round corners too. On a keyboard or controller, hold the build button and walk. Green shows what will go down and the bar shows the planks it takes. If you run out, the rest stays in blue until you have more.
+
+**Blueprints.** A small hut, long house, fenced yard and watch post are ready to use, and **Save my design** keeps a copy of what you have built near you, to use again in any town. Putting a blueprint down is free. Stand by it and choose **Build the next part**: planks are only used as each part goes up, and people with you make it quicker.
+
+**Change what you built.** Click or tap a wall or fence, or stand by it and choose **Change**. A wall can become a door or a window, a fence can become a gate, and either can be made stronger (three levels) or taken down for some planks back.
 
 **Snapping.** Foundations line up beside each other. Walls, doorways and windows jump to the nearest free edge of a foundation, and free edges close by are marked in blue. Fences, gates and barricades join on to the end of a fence, shelter or wall that is already there. Green shows where the piece will go. Turn it to go round a corner.
 
@@ -257,7 +265,7 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 
 A shelter with walls all round, a door and a ceiling over every foundation is warm, and hides you from the dead unless they see you through a window. The dead cannot open doors or gates, but they batter whatever is in the way and it does give out. Pieces can be mended or taken down. Everything is saved with the town.
 
-You cannot build in occupied gardens, on the river, on a road that cars still use, or in a way that shuts other people in. Cars smash through what they hit. Shelters are one storey. Only the person you play builds; residents board up houses as before. The code is in `js/build.js`.
+You cannot build in occupied gardens, on the river, on a road that cars still use, or in a way that shuts you or other people in. If you do get boxed in, by a parked car for example, keep walking and you squeeze out. Cars smash through what they hit. Shelters are one storey. Only the person you play builds; residents board up houses as before. The code is in `js/build.js` and `js/blueprint.js`.
 
 ## Step in
 
@@ -478,6 +486,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/hero.js         the person you play: movement, actions, bag, fighting, character creation
     js/rummage.js      your bag and everything you can open
     js/lead.js         asking people to join, and what you can tell them to do
+    js/blueprint.js    rows, blueprints, changing walls and keypad locks
+    js/keypad.js       the keypad window
     js/items.js        every item, and what each cupboard holds
     js/icons.js        the pictures of the items
     js/band.js         how people weigh up joining, following, camps and requests at the gate
