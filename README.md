@@ -331,6 +331,10 @@ A shelter with walls all round, a door and a ceiling over every foundation is wa
 
 You cannot build in occupied gardens, on the river, on a road that cars still use, or in a way that shuts you or other people in. If you do get boxed in, by a parked car for example, keep walking and you squeeze out. Cars smash through what they hit. Shelters are one storey. Only the person you play builds; residents board up houses as before. The code is in `js/build.js` and `js/blueprint.js`.
 
+## The map and dials
+
+The round map shows the ground, buildings and what you have built, turned to match the view. The ring round it is health on the left and stamina on the right, and the small dials are food, water and sleep, or petrol, engine and windows in a car. Tap it to see further. Your home and the next tutorial step stay on the rim when they are off the map. The dead only appear if you could see or hear them yourself. The code is in `js/minimap.js`.
+
 ## Tutorial missions
 
 Seven short missions teach the game as you play: find your feet, make a hatchet, build a shelter, store things properly, grow your own food, get ready for the dead, and find your people. They start by themselves the first time anybody plays on a device. Each step says which buttons to press, and a yellow arrow points the way. Steps tick off when you really do them, in any order, and each mission gives you materials for the next one. Start any of them from **Bag**, then **You**, or turn them on and off in the menu. The code is in `js/lessons.js`.
@@ -576,6 +580,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/talk.js         conversations, favours and speech bubbles
     js/words.js        how memories are turned into speech
     js/lessons.js      the tutorial missions
+    js/minimap.js      the round map, health, stamina and the dials
     js/items.js        every item, and what each cupboard holds
     js/icons.js        the pictures of the items
     js/band.js         how people weigh up joining, following, camps and requests at the gate
