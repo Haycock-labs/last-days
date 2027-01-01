@@ -26,7 +26,7 @@ export const Gear = {
   have(k) { return (this.p.inv?.[k] || 0) + this.nearby(k); },
   /* out of your bag first, then out of whatever is close by */
   spend(k, n) { const p = this.p, a = Math.min(n, p.inv[k] || 0); if (a) { move(p.inv, k, -a); n -= a; } if (n > 0) for (const b of this.stores()) { const d = Math.min(n, this.S.ob.boxes[b.id]?.i[k] || 0); if (d) { this.S.ob.out({ ...b }, k, d); n -= d; } if (n < 1) break; } return n < 1; },
-  woodText() { const n = this.p.bag.wood, L = this.stores().filter(b => this.S.ob.boxes[b.id]?.i.plank > 0), m = this.nearby('plank'); return m ? `${n_(n, 'plank')} in your bag, ${m} ${L.length > 1 ? 'close by' : `in the ${L[0].n}`}` : `${n_(n, 'plank')} in your bag`; },
+  woodText() { const n = this.p.bag.wood, L = this.stores().filter(b => this.S.ob.boxes[b.id]?.i.plank > 0), m = this.nearby('plank'); return m ? `${n_(n, 'plank')} in your bag, ${m} ${L.length > 1 || L[0].kind !== 'car' ? 'stored' : `in the ${L[0].n}`}` : `${n_(n, 'plank')} in your bag`; },
   /* a heap of planks goes straight into the boot */
   loadUp(q) { const b = this.stores().find(b => b.kind === 'car' && this.bootRoom(b) > 0); if (!b) return; const ob = this.S.ob, n = Math.min(q.wood, this.bootRoom(b)); move(ob.boxOf(b).i, 'plank', n); ob.boxOf(b).o = 1; q.wood -= n; if (q.wood < 1) ob.piles = ob.piles.filter(r => r !== q); ob.redraw = 1; ob.sound('take', this.p, .4); this.say(`${n_(n, 'plank')} in the ${b.n}. ${Math.round(ob.room_(b))} of ${this.holds(b)} full`, 'good'); },
   bootRoom(b) { return Math.floor((this.holds(b) - this.S.ob.room_(b)) / weight('plank')); },

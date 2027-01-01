@@ -284,10 +284,19 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 
 | Piece | Planks | |
 |---|---|---|
-| Foundation | 4 | Two metres square. They snap together, up to 80 |
+| Foundation | 4 | Two metres square. They snap together, up to 240 |
 | Wall, doorway, window wall | 2 each | Fit on the edge of a foundation |
 | Ceiling | 2 | Needs a wall or another ceiling next to it |
-| Bed, crate | 2 each | Go on a foundation |
+| Bed | 2 | Goes on a foundation. You can keep it for yourself |
+| Crate | 2 | Holds 60 of anything |
+| Food store | 6 | Holds 160. Food and drink |
+| Materials rack | 8 | Holds 260. Planks, cloth, metal and the rest |
+| Weapon rack | 4, and 2 scrap metal | Weapons, tools and ammunition |
+| Medicine cabinet | 3 | Medicine and cloth |
+| Standing torch | 1, and 1 cloth | Burns whenever it is dark. Top it up with cloth or sticks |
+| Fire drum | 2, and 3 scrap metal | Light and warmth |
+| Vegetable bed | 2 | On grass or soil. Ready in six days, or under four if watered every day |
+| Rain barrels | 6, and 2 scrap metal | Fill up when it rains |
 | Fence, gate, barricade | 2 each | Go anywhere outdoors. You can see and fight over a barricade |
 | Campfire | 2 | Keeps you warm for eight hours, longer if you feed it |
 | Workbench | 6 | Goes outdoors or on a foundation. For making metal tools and weapons |
@@ -300,6 +309,16 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 
 **Change what you built.** Click or tap a wall or fence, or stand by it and choose **Change**. A wall can become a door or a window, a fence can become a gate, and either can be made stronger (three levels) or taken down for some planks back.
 
+**Storage.** Open any box and **All storage** lists everything you have put away close by, whatever it is in. Put something in and it goes to the right place. Choose one box to look in it alone or to lock it. At home it takes in your cupboards as well. What is in store counts as yours for building and making things.
+
+**Locks.** Any box, and any door or gate you have built, can be locked with your own four number code. Nobody in town can open it. Somebody left inside a locked room can walk out but not back in. The dead can still break a door down.
+
+**Lights.** Torches and fire drums burn only when it is dark. People near one are less frightened, but the dead notice people standing in the light from a little further off.
+
+**Your camp grows.** It starts about 18 metres across and reaches out as you build, up to 48.
+
+**Jobs.** If people follow you, open Bag, then People, and press a job to choose another. Farmers dig, water and pick vegetable beds. Others cut wood, mend walls and fill the lights. The code for all this is in `js/base.js`.
+
 **Building out of a car.** Planks in a car boot or a crate within 15 metres count as yours to build with, so there is no need to carry them. It works with your own car, or one you have taken and can open. The bar shows how many are in your bag and how many are in the car. Stand by a heap of planks with a car close by and choose **Load** to put them straight in.
 
 **Snapping.** Foundations line up beside each other. Walls, doorways and windows jump to the nearest free edge of a foundation, and free edges close by are marked in blue. Fences, gates and barricades join on to the end of a fence, shelter or wall that is already there. Green shows where the piece will go. Turn it to go round a corner.
@@ -309,6 +328,18 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 A shelter with walls all round, a door and a ceiling over every foundation is warm, and hides you from the dead unless they see you through a window. The dead cannot open doors or gates, but they batter whatever is in the way and it does give out. Pieces can be mended or taken down. Everything is saved with the town.
 
 You cannot build in occupied gardens, on the river, on a road that cars still use, or in a way that shuts you or other people in. If you do get boxed in, by a parked car for example, keep walking and you squeeze out. Cars smash through what they hit. Shelters are one storey. Only the person you play builds; residents board up houses as before. The code is in `js/build.js` and `js/blueprint.js`.
+
+## Talking
+
+Stand by somebody and choose **Talk to**. You pick what to say, and the answer comes from who they are: their character, job and family, what has happened to them, how they feel and what they think of you. What they tell you is real. Food at an empty house, a weapon, a car and its key, where somebody lives and who has died are all read from the town as it is. The one thing people lie about is a bite.
+
+- **Ask** how they are, who they are, what they have seen, what they have been through, or about somebody they know.
+- **Be kind or not:** comfort, reassure, joke, say sorry, say thank you, or have a go at them. It changes what they think of you.
+- **Ask for help.** Whatever they give comes off their own shelves, so they only share what they can spare.
+- **Favours.** Ask if there is anything they need. They may want food, water, medicine, planks, a weapon, or for you to look in on a relative. It goes on your list, and they give you something for it.
+- **Your people:** ask somebody to join you, come along or take a job, all from the same window.
+
+People also say hello as you pass, call out if one of the dead is behind you, and can be heard talking to each other. It is all written in `js/talk.js`; nothing is sent anywhere.
 
 ## Step in
 
@@ -535,6 +566,9 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/doors.js        outlines on the doors near you
     js/gear.js         backpacks, making things, and using what is in a boot close by
     js/keypad.js       the keypad window
+    js/base.js         storage, lights, vegetable beds, door locks, camp size and jobs
+    js/talk.js         conversations, favours and speech bubbles
+    js/words.js        how memories are turned into speech
     js/items.js        every item, and what each cupboard holds
     js/icons.js        the pictures of the items
     js/band.js         how people weigh up joining, following, camps and requests at the gate
