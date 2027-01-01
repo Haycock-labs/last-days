@@ -9,7 +9,7 @@ const ring = (w, d, mid_) => { const L = []; for (let x = 0; x < w; x += 2) { L.
 const TPL = { hut: house(4, 4), long: house(8, 4), yard: ring(10, 8), post: ring(6, 6, 'tower') }, cost = L => L.reduce((a, q) => a + PIECES[q.k].wood, 0);
 export const own = () => { try { const o = JSON.parse(localStorage[OWN] || 'null'); return o && Array.isArray(o.L) && o.L.length && o.L.every(q => PIECES[q.k]) ? o : null; } catch { return null; } };
 export const tpl = k => k === 'bp:own' ? own() : TPL[k.slice(3)];
-export const GROUPS = [['Shelter', ['found', 'wall', 'door', 'window', 'ceil', 'bed', 'home']], ['Storage', ['crate', 'larder', 'matrack', 'armrack', 'medbox']], ['Outside', ['fence', 'gate', 'barr', 'torch', 'drum', 'fire', 'tower', 'bench']], ['Farm', ['plot', 'butt']], ['Blueprints', ['bp:hut', 'bp:long', 'bp:yard', 'bp:post', 'bp:own', 'bp:save']]];
+export const GROUPS = [['Shelter', ['found', 'wall', 'door', 'window', 'ceil', 'bed', 'home']], ['Storage', ['desk', 'crate', 'cooler', 'larder', 'matrack', 'armrack', 'medbox']], ['Outside', ['fence', 'gate', 'barr', 'torch', 'drum', 'fire', 'tower', 'bench']], ['Farm', ['plot', 'butt']], ['Blueprints', ['bp:hut', 'bp:long', 'bp:yard', 'bp:post', 'bp:own', 'bp:save']]];
 export const groupOf = k => GROUPS.findIndex(g => g[1].includes(k)); export const shown = k => k !== 'bp:own' || !!own();
 export const woodOf = k => k === 'bp:save' ? 0 : k.startsWith('bp:') ? cost(tpl(k)?.L || []) : PIECES[k].wood;
 const RUNS = new Set(['found', 'wall', 'window', 'ceil', 'fence', 'barr']);

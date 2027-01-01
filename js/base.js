@@ -2,16 +2,23 @@
 import { ITEMS, CATS, count, move, weight, isArm } from './items.js'; import { PIECES, PARTS, key, mid } from './build.js'; import { W } from './world.js'; import { RIVER } from './plans.js'; import { inRoad } from './nav.js';
 const hyp = Math.hypot, R = Math.random, DAY = 1440, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), n_ = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
 const MATS = new Set(['plank', 'cloth', 'cord', 'stick', 'stone', 'metal', 'fuel', 'pick']);
+/* what has to be kept cold, and what each cupboard at home is for. Crates, car boots and anything not listed take whatever you like */
+const COLD = new Set(['milk', 'cheese', 'eggs', 'veg', 'left', 'meat', 'apple']), drink = k => ITEMS[k].c === 'water' && !COLD.has(k), dry = k => ITEMS[k].c === 'food' && !COLD.has(k) || k === 'choc', WEAR = new Set(['cloth', 'coat', 'cord', 'sack', 'sack2', 'sack3']), SMALL = new Set(['book', 'torch', 'pick', 'choc', 'pills']), blade = k => k === 'w:knife' || k === 'w:cleaver';
+const cold = k => COLD.has(k) || drink(k), pantry = k => dry(k) || drink(k) || blade(k), med = k => ITEMS[k].c === 'meds' || k === 'pills';
+const FIT = { fridge: cold, snack: pantry, cook: pantry, kitchen: pantry, sink: k => drink(k) || ['metal', 'cloth', 'torch'].includes(k), dress: k => WEAR.has(k), groom: k => med(k) || k === 'cloth', read: k => SMALL.has(k), study: k => SMALL.has(k), bed: k => SMALL.has(k), garden: k => isArm(k) || k.startsWith('r:') || MATS.has(k) || k === 'torch' };
+export const belongs = (b, k) => { const f = b.g ? KEEP[b.g].ok : FIT[b.kind]; return !f || !!f(k); };
+/* where something should go instead, for the message */
+export const wrongPlace = (b, k) => `That does not go in the ${b.n}. ${isArm(k) || k.startsWith('r:') ? 'Try a weapon rack or a shed' : COLD.has(k) ? 'It needs a fridge' : dry(k) || drink(k) ? 'Try a food store or a kitchen cupboard' : med(k) ? 'Try a medicine cabinet' : MATS.has(k) ? 'Try a materials rack or a shed' : WEAR.has(k) ? 'Try a wardrobe' : 'Try a desk, a bookcase or a crate'}`;
 /* everything that stores things. ok: what may go in. Without it, anything */
 export const KEEP = {
-  crate: { n: 'crate', holds: 60 }, larder: { n: 'food store', holds: 160, ok: k => ITEMS[k].c === 'food' || ITEMS[k].c === 'water' || k === 'choc', only: 'Only food and drink go in the food store' },
-  matrack: { n: 'materials rack', holds: 260, ok: k => MATS.has(k), only: 'Only building and crafting materials go on this rack' }, armrack: { n: 'weapon rack', holds: 80, ok: k => isArm(k) || k.startsWith('r:'), only: 'Only weapons, tools and ammunition go on this rack' },
-  medbox: { n: 'medicine cabinet', holds: 40, ok: k => ITEMS[k].c === 'meds' || k === 'pills' || k === 'cloth', only: 'Only medicine and cloth go in this cabinet' } };
+  crate: { n: 'crate', holds: 60 }, larder: { n: 'food store', holds: 160, ok: k => dry(k) || drink(k) }, cooler: { n: 'fridge', holds: 80, ok: cold },
+  matrack: { n: 'materials rack', holds: 260, ok: k => MATS.has(k) }, armrack: { n: 'weapon rack', holds: 80, ok: k => isArm(k) || k.startsWith('r:') },
+  medbox: { n: 'medicine cabinet', holds: 40, ok: k => ITEMS[k].c === 'meds' || k === 'pills' || k === 'cloth' } };
 /* how the long list is split up */
-export const SORTS = [['', 'All', () => 1], ['food', 'Food and drink', KEEP.larder.ok], ['mat', 'Materials', k => MATS.has(k)], ['arm', 'Weapons', KEEP.armrack.ok], ['med', 'Medical', k => ITEMS[k].c === 'meds' || k === 'pills'], ['etc', 'Other', k => !SORTS.slice(1, 5).some(q => q[2](k))]];
+export const SORTS = [['', 'All', () => 1], ['food', 'Food and drink', k => dry(k) || cold(k)], ['mat', 'Materials', k => MATS.has(k)], ['arm', 'Weapons', KEEP.armrack.ok], ['med', 'Medical', k => ITEMS[k].c === 'meds' || k === 'pills'], ['etc', 'Other', k => !SORTS.slice(1, 5).some(q => q[2](k))]];
 /* lights. full: the most minutes of burning it holds. feed: what keeps it going */
 export const LAMPS = { torch: { n: 'torch', z: 1.72, full: 4320, add: 1440, feed: [['cloth', 1], ['stick', 2]] }, drum: { n: 'fire drum', z: .98, full: 5760, add: 1440, feed: [['plank', 1], ['stick', 4]], warm: 1 } };
-const SPR = { bed: g => 'ybed_' + (g.r || 0), home: g => 'yhome_' + (g.r || 0), tower: () => 'tower_0', bench: g => 'workbench_' + (g.r || 0), crate: () => 'ycrate_0', larder: g => 'shelf_' + (g.r || 0), matrack: () => 'rack_0', armrack: () => 'tools_1', medbox: () => 'cabinet_0', torch: () => 'torch_0', drum: () => 'drum_0', butt: () => 'butts_0', plot: () => 'plot_0' };
+const SPR = { bed: g => 'ybed_' + (g.r || 0), home: g => 'yhome_' + (g.r || 0), tower: () => 'tower_0', bench: g => 'workbench_' + (g.r || 0), crate: () => 'ycrate_0', larder: g => 'shelf_' + (g.r || 0), matrack: () => 'rack_0', armrack: () => 'tools_1', medbox: () => 'cabinet_0', cooler: g => 'fridge_' + (g.r || 0), desk: g => 'desk_' + (g.r || 0), torch: () => 'torch_0', drum: () => 'drum_0', butt: () => 'butts_0', plot: () => 'plot_0' };
 export const picOf = g => (SPR[g.k] || SPR.crate)(g);
 /* a post for the torch, cut out of a taller one */
 export const baseArt = s => { if (!s.pole_0 || s.torch_0) return; const [p, x, y, w, h, ax, ay, b0, b1] = s.pole_0, tall = 132, half = 9; s.torch_0 = [p, x + ax - half, y + ay - tall, half * 2, tall + 5, half, tall, b0, b0 + (b1 - b0) * tall / ay]; };
@@ -84,20 +91,17 @@ export const Keeper = {
   /* what is missing to build this, or nothing */
   lacks(k) { const T = PIECES[k]; if (this.wood < T.wood) return `Needs ${T.wood} planks. You have ${this.wood}`; for (const q in T.also || {}) if (this.have(q) < T.also[q]) return `Also needs ${T.also[q]} x ${ITEMS[q].n.toLowerCase()}. You have ${this.have(q)}`; return null; },
   payFor(k) { const T = PIECES[k]; this.wood -= T.wood; for (const q in T.also || {}) this.spend(q, T.also[q]); },
-  /* every box that belongs with this one: the rest of your house, or everything you have built close by */
-  linked(b) {
-    if (!b || ['car', 'body', 'floor', 'hub'].includes(b.kind)) return []; const S = this.S, ob = S.ob, p = this.p, L = [], seen = new Set(), add = q => { if (seen.has(q.id) || this.lockOn(q)) return; seen.add(q.id); const t = q.terms = this.terms(q); if (!t.no && ['mine', 'free'].includes(t.k)) L.push(q); }, hp = S.homePlace(p), yard = S.w.homes[p.home].yard, built = b.kind === 'crate' && (b.g || b.id[0] === 'y'); if (!built && b.terms?.k !== 'mine' && b.pl !== hp) return [];
-    if (b.pl === hp || S.at(p) === hp) for (const q of ob.furniture(hp)) if (q.kind !== 'car') add({ ...q }); for (const g of ob.goods) if (ob.isBox(g) && hyp(g.x - b.x, g.y - b.y) < (yard ? 30 : 18)) add(ob.boxFor(g, yard && ob.inYard(g.x, g.y) ? hp : undefined)); return L;
+  /* everything you have stored close to a supply desk: the rest of your house or camp, and whatever you have built nearby */
+  linked(d) {
+    const S = this.S, ob = S.ob, p = this.p, L = [], seen = new Set(), add = q => { if (seen.has(q.id) || this.lockOn(q)) return; seen.add(q.id); const t = q.terms = this.terms(q); if (!t.no && ['mine', 'free'].includes(t.k)) L.push(q); }, hp = S.homePlace(p), h = S.w.homes[p.home], yard = h.yard;
+    if (yard ? ob.inYard(d.x, d.y) : S.nav.place(d.x, d.y) === hp || hyp(h.gate[0] - d.x, h.gate[1] - d.y) < 22) for (const q of ob.furniture(hp)) if (q.kind !== 'car') add({ ...q }); for (const g of ob.goods) if (ob.isBox(g) && hyp(g.x - d.x, g.y - d.y) < (yard ? 34 : 22)) add(ob.boxFor(g, yard && ob.inYard(g.x, g.y) ? hp : undefined)); return L;
   },
-  /* all of it as one box */
-  hub(L = this.boxes()) { for (const b of L) { const of = this.linked(b); if (of.length > 1) return { id: 'all', kind: 'hub', n: 'all your storage', of, f: b.f, x: b.x, y: b.y, terms: { k: 'mine' } }; } return null; },
+  deskBy() { const p = this.p; return p.f ? null : (this.S.ob.goods || []).find(g => g.k === 'desk' && hyp(g.x - p.x, g.y - p.y) < 2) || null; },
+  /* the desk: take anything out of any of it. Putting away is done by hand, at the right place */
+  hub() { const d = this.deskBy(); return d ? { id: 'all', kind: 'hub', n: 'supply desk', of: this.linked(d), f: 0, x: d.x, y: d.y, terms: { k: 'mine' } } : null; },
   peek(b) { const ob = this.S.ob; if (!b.of) return ob.inside(b); const M = {}; for (const q of b.of) for (const [k, n] of ob.inside(q)) M[k] = (M[k] || 0) + n; const O = Object.keys(ITEMS); return Object.entries(M).sort((a, c) => O.indexOf(a[0]) - O.indexOf(c[0])); },
   filled_(b) { const ob = this.S.ob; return b.of ? b.of.reduce((a, q) => a + ob.room_(q), 0) : ob.room_(b); },
   takeHub(b, k, n, quiet) { let got = 0; for (const q of b.of) { const has = this.S.ob.inside(q).find(e => e[0] === k)?.[1] || 0; if (!has) continue; const m = this.take(q, k, Math.min(n - got, has), quiet); got += m; if (!m || got >= n) break; } return got; },
-  /* the right place for it: somewhere made for it, then the cupboard it belongs in, then anywhere with room */
-  putHub(b, k, n) {
-    const ob = this.S.ob, left = q => this.holds(q) - ob.room_(q), c = ITEMS[k].c, H = c && b.of.some(q => q.pl >= 0) ? new Set(ob.hosts(b.of.find(q => q.pl >= 0).pl, c).map(q => q.id)) : new Set(), v = q => (q.g && KEEP[q.g].ok?.(k) ? 4 : 0) + (q.g === 'crate' || q.id[0] === 'y' ? 2 : 0) + (H.has(q.id) ? 1 : 0), L = b.of.filter(q => !(q.g && KEEP[q.g].ok && !KEEP[q.g].ok(k)) && left(q) >= (isArm(k) ? 2 : weight(k))).sort((a, c) => v(c) - v(a)); let put = 0; for (const q of L) { put += this.put(q, k, n - put); if (put >= n) break; } if (!put) this.say(L.length ? 'You have none of that' : 'All your storage is full. Build more crates', 'bad'); return put;
-  },
   scanBase(add, near) {
     const p = this.p, S = this.S, ob = S.ob; let q = null, bd = 1.75; for (const o of ob.plots || []) { const d = near(o); if (d < bd) { bd = d; q = o; } }
     if (q) {
@@ -108,6 +112,7 @@ export const Keeper = {
     }
     for (const g of ob.goods) {
       const d = near(g), L = LAMPS[g.k], id = g.x + ',' + g.y; if (L && d < 1.5) { const f = L.feed.find(([k, n]) => this.have(k) >= n), full = (g.t || 0) > L.full - 300; add('feed' + id, `Top up the ${L.n}`, () => this.job('Seeing to the light', 1.6, 'refuel', () => { const f = L.feed.find(([k, n]) => this.have(k) >= n); if (!f) return; this.spend(...f); ob.feedLamp(g); this.say(`Enough for about ${n_(Math.max(1, Math.round(g.t / 600)), 'night')}`, 'good'); }), { v: (g.t || 0) < 300 ? 2.2 : .7, d, s: (g.t || 0) > 0 ? `enough for about ${n_(Math.max(1, Math.round(g.t / 600)), 'night')}` : 'burnt out', ...(full ? { no: 'It will not hold any more' } : f ? {} : { no: `Needs ${L.feed.map(([k, n]) => `${n} ${ITEMS[k].n.toLowerCase()}`).join(' or ')}` }) }); if (g.t > 0) add('lamp' + id, g.on ? `Put the ${L.n} out` : `Light the ${L.n}`, () => { g.on = g.on ? 0 : 1; ob.redraw = 1; this.say(g.on ? 'It will burn whenever it is dark' : 'Out'); }, { v: g.on ? .3 : 1.8, d, s: g.on ? 'burns whenever it is dark' : undefined }); }
+      if (g.k === 'desk' && d < 2) add('desk', 'Open the supply desk', () => { if (!S.remote && S.w.homes[p.home].yard) ob.restock(S.homePlace(p)); this.open_({ id: 'all' }); }, { v: 2.15, d, s: 'take things out of any of your storage' });
       if (g.k === 'butt' && d < 2) { const n = Math.min(Math.floor(g.w || 0), this.fits('water'), 12); add('butt' + id, 'Fill bottles from the rain barrels', () => this.job('Filling bottles', 2.5, 'drink', () => { const n = this.give('water', Math.min(Math.floor(g.w || 0), 12)); g.w = +(g.w - n).toFixed(1); this.took('water', n); }), { v: 1.8, d, s: `${n_(Math.floor(g.w || 0), 'bottle')} of 60`, ...(n < 1 ? { no: g.w >= 1 ? 'Your bag is full' : 'Empty. Rain fills them' } : {}) }); }
       if (g.k === 'bed' && d < 1.5 && (g.own === undefined || g.own === p.id)) add('ownbed', g.own === p.id ? 'Let anybody use this bed' : 'Keep this bed for yourself', () => { if (g.own === p.id) delete g.own; else { g.own = p.id; for (const q of S.P) if (q !== p && q.roll && hyp(q.roll.x - g.x, q.roll.y - g.y) < .8) { q.roll = null; if (q.act?.k === 'sleep' && hyp(q.x - g.x, q.y - g.y) < 1.2) ob.interrupt(q); } } this.say(g.own === p.id ? 'Yours. Nobody else will sleep in it' : 'Anybody can sleep here now', 'good'); }, { v: .4, d });
     }

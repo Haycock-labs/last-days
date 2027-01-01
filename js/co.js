@@ -1,7 +1,7 @@
 // Playing with friends. One browser runs the town; the others send what they want to do and are sent what they can see.
 // The browsers talk straight to each other. PeerJS only introduces them, using the code.
 import { MOVE as FEEL } from './move.js'; import { Hero, dress, kit, blank, PAST, GIFT, LOOKS, BUILDS } from './hero.js'; import { newcomer } from './people.js'; import { Undead, Trooper } from './outbreak.js'; import { Beast } from './wildlife.js'; import { Body } from './nav.js'; import { FH } from './world.js'; import { PIECES } from './build.js'; import { pack, ITEMS } from './items.js'; import { arm, ARMS } from './arms.js';
-const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), num = v => typeof v === 'number' && isFinite(v), r2 = v => Math.round(v * 100) / 100, NEAR = 46, MAX = 3, VERS = 13, STEP = .1, SLOW = 1.5, CH = 14000;
+const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), num = v => typeof v === 'number' && isFinite(v), r2 = v => Math.round(v * 100) / 100, NEAR = 46, MAX = 3, VERS = 14, STEP = .1, SLOW = 1.5, CH = 14000;
 export const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), v => 'BCDFGHJKLMNPQRSTVWXZ'[v % 20]).join(''), tidyCode = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 const ID = c => 'alder-road-outbreak-' + c.toLowerCase();
 /* only a test on this computer can use a different introduction server */

@@ -289,7 +289,9 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 | Ceiling | 2 | Needs a wall or another ceiling next to it |
 | Bed | 2 | Goes on a foundation. You can keep it for yourself |
 | Crate | 2 | Holds 60 of anything |
-| Food store | 6 | Holds 160. Food and drink |
+| Supply desk | 5 | Take things out of any of your storage |
+| Fridge | 2, and 3 scrap metal | Holds 80. Fresh food and drinks |
+| Food store | 6 | Holds 160. Tins, packets and drinks |
 | Materials rack | 8 | Holds 260. Planks, cloth, metal and the rest |
 | Weapon rack | 4, and 2 scrap metal | Weapons, tools and ammunition |
 | Medicine cabinet | 3 | Medicine and cloth |
@@ -309,7 +311,7 @@ Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a t
 
 **Change what you built.** Click or tap a wall or fence, or stand by it and choose **Change**. A wall can become a door or a window, a fence can become a gate, and either can be made stronger (three levels) or taken down for some planks back.
 
-**Storage.** Open any box and **All storage** lists everything you have put away close by, whatever it is in. Put something in and it goes to the right place. Choose one box to look in it alone or to lock it. At home it takes in your cupboards as well. What is in store counts as yours for building and making things.
+**Storage.** You put things away yourself, and each one only goes where it belongs: fresh food in a fridge, tins and packets in a food store or kitchen cupboard, medicine in a cabinet, weapons on a rack or in a shed. Crates and car boots take anything. A **supply desk** lists everything in all your storage close by, cupboards at home included, and you can take any of it out from there, but not put things in. What is in store counts as yours for building and making things.
 
 **Locks.** Any box, and any door or gate you have built, can be locked with your own four number code. Nobody in town can open it. Somebody left inside a locked room can walk out but not back in. The dead can still break a door down.
 
