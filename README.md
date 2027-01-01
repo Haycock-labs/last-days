@@ -331,6 +331,10 @@ A shelter with walls all round, a door and a ceiling over every foundation is wa
 
 You cannot build in occupied gardens, on the river, on a road that cars still use, or in a way that shuts you or other people in. If you do get boxed in, by a parked car for example, keep walking and you squeeze out. Cars smash through what they hit. Shelters are one storey. Only the person you play builds; residents board up houses as before. The code is in `js/build.js` and `js/blueprint.js`.
 
+## Tutorial missions
+
+Seven short missions teach the game as you play: find your feet, make a hatchet, build a shelter, store things properly, grow your own food, get ready for the dead, and find your people. They start by themselves the first time anybody plays on a device. Each step says which buttons to press, and a yellow arrow points the way. Steps tick off when you really do them, in any order, and each mission gives you materials for the next one. Start any of them from **Bag**, then **You**, or turn them on and off in the menu. The code is in `js/lessons.js`.
+
 ## Talking
 
 Stand by somebody and choose **Talk to**. You pick what to say, and the answer comes from who they are: their character, job and family, what has happened to them, how they feel and what they think of you. What they tell you is real. Food at an empty house, a weapon, a car and its key, where somebody lives and who has died are all read from the town as it is. The one thing people lie about is a bite.
@@ -571,6 +575,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/base.js         storage, lights, vegetable beds, door locks, camp size and jobs
     js/talk.js         conversations, favours and speech bubbles
     js/words.js        how memories are turned into speech
+    js/lessons.js      the tutorial missions
     js/items.js        every item, and what each cupboard holds
     js/icons.js        the pictures of the items
     js/band.js         how people weigh up joining, following, camps and requests at the gate
