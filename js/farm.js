@@ -3,7 +3,7 @@ import { W, FH } from './world.js';
 const DAY = 1440, R = Math.random, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, pickR = L => L[Math.floor(R() * L.length)];
 /* two fields beside Farm Lane, worked in strips 3 m square */
 const FIELDS = [{ x: 172, y: 92, w: 12, h: 5, gate: [191.5, 91.2] }, { x: 130, y: 92, w: 11, h: 5, gate: [145.5, 91.2] }], RIPE = 7, STORE = [171.5, 75.3], SHED = [176.4, 77.6];
-export const WORK = { fdig: 'dig', dig: 'dig', bury: 'dig', freap: 'reap', fsow: 'sow', fwater: 'water' }, TOOL = { dig: 'dspade', reap: 'scythe', water: 'can' };
+export const WORK = { fdig: 'dig', dig: 'dig', bury: 'dig', freap: 'reap', fsow: 'sow', fwater: 'water', wplot: 'water' }, TOOL = { dig: 'dspade', reap: 'scythe', water: 'can' };
 export class Farm {
   constructor(S, d) {
     this.S = S; this.v = 1; this.L = []; FIELDS.forEach((f, n) => { for (let j = 0; j < f.h; j++)for (let i = 0; i < f.w; i++) this.L.push({ n, i, j, x: f.x + i * 3, y: f.y + j * 3, s: n ? 'cut' : 'soil', t: 0, w: -1e9, k: 0 }); });

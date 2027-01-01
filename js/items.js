@@ -1,6 +1,6 @@
 // Things you can carry, and the cupboards, fridges, wardrobes, sheds, crates and pockets they are found in.
 // Food, water, planks, medicine and weapons in a building are the same ones the people there live on: empty a fridge and somebody goes hungry.
-import { W } from './world.js'; import { ARMS } from './arms.js'; import { beside } from './drive.js'; import { kind } from './vehicles.js';
+import { W } from './world.js'; import { KEEP } from './base.js'; import { ARMS } from './arms.js'; import { beside } from './drive.js'; import { kind } from './vehicles.js';
 const hyp = Math.hypot, cap = s => s[0].toUpperCase() + s.slice(1);
 /* c: what it counts as. w: space. h, t: hunger and thirst it takes away. ic: picture */
 export const ITEMS = {
@@ -33,13 +33,13 @@ const BOX = {
 const HOLD = { food: [['fridge', 'snack', 'cook', 'kitchen', 'goods', 'crate'], ['stock', 'server', 'break', 'files', 'office', 'reception', 'read']], water: [['sink', 'fridge', 'crate'], ['kitchen', 'stock', 'server', 'break', 'files', 'office', 'reception']], wood: [['garden', 'crate'], ['stock', 'dress', 'files', 'kitchen', 'office', 'reception', 'server']], meds: [['groom', 'crate'], ['treat', 'files', 'kitchen', 'office', 'reception', 'sink', 'stock']] };
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const Boxes = {
-  boxLoad() { this.boxes ??= {}; this.loose ??= []; this.stocked ??= {}; this.bx_ = {}; for (const g of this.goods) if (g.k === 'crate' && CATS.some(c => g[c] > 0)) { const b = this.boxes[this.crateId(g)] ??= { i: {}, o: 1 }; for (const c of CATS) { if (g[c] > 0) move(b.i, WHAT[c], g[c]); delete g[c]; } } },
+  boxLoad() { this.boxes ??= {}; this.loose ??= []; this.stocked ??= {}; this.bx_ = {}; for (const g of this.goods) if (this.isBox(g) && CATS.some(c => g[c] > 0)) { const b = this.boxes[this.crateId(g)] ??= { i: {}, o: 1 }; for (const c of CATS) { if (g[c] > 0) move(b.i, WHAT[c], g[c]); delete g[c]; } } },
   boxSave() { return { boxes: this.boxes, loose: this.loose, stocked: this.stocked }; },
   crateId(g) { return `c${g.x},${g.y}`; },
   /* every piece of furniture in a building that opens */
   furniture(pl) {
     const w = this.S.w, P = w.places[pl]; if (!P) return []; const st = this.bx_[pl] ??= (() => { const L = []; for (const s of P.spots) { const T = BOX[s.kind]; if (!T || s.i === undefined || s.kind === 'garden' && P.kind !== 'home' && P.kind !== 'farm') continue; if (L.some(q => q.f === s.f && q.n === T.n && hyp(q.x - s.x, q.y - s.y) < (s.kind === 'garden' ? 4 : 1.15))) continue; L.push({ id: 'q' + s.i, kind: s.kind, n: s.kind === 'files' && P.kind === 'army' ? 'weapons locker' : s.kind === 'files' && P.kind === 'hospital' && w.rooms[s.room]?.name === 'pharmacy' ? 'medicine cabinet' : s.kind === 'stock' && P.kind === 'diy' ? 'trade shelf' : s.kind === 'stock' && P.kind === 'army' ? 'supply crates' : P.kind === 'police' && s.kind === 'files' ? 'locker' : P.kind === 'depot' && s.kind === 'stock' ? 'racking' : P.kind === 'pub' && s.kind === 'server' ? 'shelf behind the bar' : T.n, x: s.ax ?? s.x, y: s.ay ?? s.y, f: s.f, pl, room: s.room, i: s.i }); } return L; })();
-    return P.kind === 'yard' ? [{ id: 'y' + this.yard.x + ',' + this.yard.y, kind: 'crate', n: 'camp stores', x: P.gate[0], y: P.gate[1], f: 0, pl }, ...this.goods.filter(g => g.k === 'crate' && this.inYard(g.x, g.y)).map(g => ({ id: this.crateId(g), kind: 'crate', n: 'crate', x: g.x, y: g.y, f: 0, pl }))] : st;
+    return P.kind === 'yard' ? [{ id: 'y' + this.yard.x + ',' + this.yard.y, kind: 'crate', n: 'camp stores', x: P.gate[0], y: P.gate[1], f: 0, pl }, ...this.goods.filter(g => this.isBox(g) && this.inYard(g.x, g.y)).map(g => this.boxFor(g, pl))] : st;
   },
   /* the stores behind a building: each supply can come from the household and from the shop or surgery it stands in */
   pools(pl) {
@@ -47,7 +47,7 @@ export const Boxes = {
     if (H) { H.wood ??= P.kind === 'home' ? 2 + (hi * 7) % 4 : 0; for (const c of CATS) R[c].push(q(H, c)); } if (P.kind === 'stores') R.food.unshift(q(this, 'stock')); if (P.kind === 'surgery') R.meds.unshift(q(this, 'meds')); for (const t of this.stash || []) if (t.at === pl) { if (t.wood > 0) R.wood.push(q(t, 'wood')); if (t.food > 0) R.food.push(q(t, 'food')); } return R;
   },
   pool(pl, c) { const L = this.pools(pl)[c]; return { n: L.reduce((a, q) => a + q.get(), 0), add: d => { if (d > 0) { (L[0] || { add() { } }).add(d); return; } for (const q of L) { const e = Math.min(-d, q.get()); q.add(-e); d += e; if (d >= 0) break; } } }; },
-  hosts(pl, c) { const L = this.furniture(pl).filter(b => !this.boxes[b.id]?.lock && ( c !== 'meds' || this.S.w.places[pl].kind !== 'hospital' || this.S.w.rooms[b.room]?.name === 'pharmacy' && b.kind === 'files')), A = L.filter(b => HOLD[c][0].includes(b.kind)); if (A.length) return A; for (const k of HOLD[c][1]) { const b = L.filter(b => b.kind === k); if (b.length) return b; } return []; },
+  hosts(pl, c) { const L = this.furniture(pl).filter(b => !this.boxes[b.id]?.lock && !(b.g && KEEP[b.g].ok && !KEEP[b.g].ok(WHAT[c])) && ( c !== 'meds' || this.S.w.places[pl].kind !== 'hospital' || this.S.w.rooms[b.room]?.name === 'pharmacy' && b.kind === 'files')), A = L.filter(b => HOLD[c][0].includes(b.kind)); if (A.length) return A; for (const k of HOLD[c][1]) { const b = L.filter(b => b.kind === k); if (b.length) return b; } return []; },
   boxOf(b) { return this.boxes[b.id] ??= { i: {} }; },
   /* make what is on the shelves agree with what the building really has */
   restock(pl) {
@@ -74,7 +74,7 @@ export const Boxes = {
   /* everything that opens within reach, nearest first */
   around(p) {
     const S = this.S, L = [], at = S.at(p), D = q => hyp(q.x - p.x, q.y - p.y), rm = S.w.roomAt[p.f][Math.floor(p.y) * W + Math.floor(p.x)]; if (at >= 0) for (const b of this.furniture(at)) { if (b.f !== p.f || D(b) > 1.5) continue; if (b.kind === 'car') { const h = S.w.homes.find(h => h.place === at), c = h?.car !== undefined && S.traffic.own[h.car]; if (!c || c.gone || c.path || c.lost || c.drv) continue; L.push({ ...b, d: D(b), car: h.car }); continue; } else if (b.room !== undefined && b.room >= 0 && rm >= 0 && rm !== b.room) continue; L.push({ ...b, d: D(b) }); }
-    if (!p.f) { for (const g of this.goods || []) if (g.k === 'crate' && D(g) < 1.6 && !L.some(q => q.id === this.crateId(g))) L.push({ id: this.crateId(g), kind: 'crate', n: 'crate', x: g.x, y: g.y, f: 0, d: D(g) }); }
+    if (!p.f) { for (const g of this.goods || []) if (this.isBox(g) && D(g) < (g.k === 'crate' ? 1.6 : 2) && !L.some(q => q.id === this.crateId(g))) L.push({ ...this.boxFor(g), d: D(g) }); }
     if (!p.f) S.traffic.own.forEach((c, i) => { if (!c.lost || c.gone || c.drv || c.path || c.wreck || Math.abs(c.x - p.x) > 5 || Math.abs(c.y - p.y) > 5 || !beside(c, p, 1.15)) return; const s = c.home !== undefined && S.w.homes[c.home].carSpot, id = s ? 'q' + s.i : 'k' + i; if (!s) (this.boxes[id] ??= { i: {} }).o = 1; L.push({ id, kind: 'car', n: ['truck', 'pickup', 'van', 'camper', 'ambul'].includes(c.kind) ? 'back of the ' + kind(c).n : 'car boot', x: p.x, y: p.y, f: 0, d: .5, car: i }); });
     for (const b of this.bodies) if (b.f === p.f && !b.rise && D(b) < 1.4) { b.key ??= `b${b.who}_${Math.round(b.x * 10)}_${Math.round(b.y * 10)}`; if (!this.boxes[b.key]) { const o = S.P[b.who], q = this.boxes[b.key] = { i: { ...(o?.inv || {}) } }, r = seeded((S.seed | 0) + Math.round(b.x * 100) + Math.round(b.y * 7100)); if (o) o.inv = {}; else for (const [k, c] of [['choc', .2], ['torch', .12], ['pills', .12], ['band', .1], ['book', .08], ['pick', .08]]) if (r() < c) move(q.i, k, 1); if (o && !o.hero) for (const [k, c] of [['choc', .22], ['torch', .16], ['pills', .16], ['band', .1]]) if (r() < c) move(q.i, k, 1); } L.push({ id: b.key, kind: 'body', n: b.who >= 0 ? `body of ${b.name}` : 'body', x: b.x, y: b.y, f: b.f, d: D(b) + .3 }); }
     for (const q of this.loose) if (q.f === p.f && D(q) < 1.6) { L.push({ id: q.id, kind: 'floor', n: 'things on the floor', x: q.x, y: q.y, f: q.f, d: D(q) }); break; } return L.sort((a, b) => a.d - b.d);
