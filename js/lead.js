@@ -22,7 +22,7 @@ export const Lead = {
   },
   /* everything the People page shows */
   people() {
-    const p = this.p, S = this.S, ob = S.ob, g = ob.groupOf(p), H = this.store(), M = g ? ob.members(g).filter(q => q !== p) : []; return { g, lead: g && g.lead === p.id, boss: g ? S.P[g.lead] : null, where: this.home().yard ? 'your camp' : this.home().addr, H, M: M.map(q => ({ id: q.id, name: q.name, kid: q.age < 16, fol: q.fol, duty: q.age < 16 ? 'A child. Stays with the grown-ups' : ob.dutyOf(q), doing: q.doing, w: q.weapon ? q.weapon.n : '', hp: q.hp ?? 1, hun: q.needs.hunger, faith: g.lead === p.id ? ob.faith(q, p) : null })), asks: g && g.lead === p.id ? S.P.filter(q => q.asks === g.id && !q.off) : [] };
+    const p = this.p, S = this.S, ob = S.ob, g = ob.groupOf(p), H = this.store(), M = g ? ob.members(g).filter(q => q !== p) : []; return { g, lead: g && g.lead === p.id, boss: g ? S.P[g.lead] : null, where: this.home().yard ? 'your camp' : this.home().addr, H, M: M.map(q => ({ id: q.id, name: q.name, kid: q.age < 16, fol: q.fol, order: q.order || '', duty: q.age < 16 ? 'A child. Stays with the grown-ups' : ob.dutyOf(q), doing: q.doing, w: q.weapon ? q.weapon.n : '', hp: q.hp ?? 1, hun: q.needs.hunger, faith: g.lead === p.id ? ob.faith(q, p) : null })), asks: g && g.lead === p.id ? S.P.filter(q => q.asks === g.id && !q.off) : [] };
   },
   order(id, step = 1) { const q = this.S.P[id], i = JOBS.findIndex(j => j[0] === (q.order || '')); this.S.ob.tell_(q, JOBS[(i + step + JOBS.length) % JOBS.length][0]); }
 };

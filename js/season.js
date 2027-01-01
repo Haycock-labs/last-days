@@ -57,7 +57,7 @@ export const Cold = {
   coldDone(p, a) {
     const S = this.S, H = S.homes[p.home]; switch (a.k) {
       case 'stoke': { const n = Math.min(2, Math.floor(H.logs || 0)); if (!n) break; H.logs -= n; H.hearth = Math.max(S.min, H.hearth || 0) + n * 80; this.once('hearth', `${p.name} has lit a fire indoors. People are burning wood to keep warm`, p.id); break; }
-      case 'chop': { const n = (p.weapon?.s === 'axe' ? 9 : 5) + Math.floor(R() * 3); H.logs = (H.logs || 0) + n; this.noise(p, 12); S.remember(p, 'Cut firewood in the cold', .35); p.next = [() => { const s = S.find(p, S.homePlace(p), ['relax', 'sink', 'fridge']); return s ? S.go(p, s, { k: 'unpack', min: 2, doing: 'Carrying firewood home', on: 'Stacking the firewood' }) : false; }]; break; }
+      case 'chop': { if (a.tx !== undefined) break; const n = (p.weapon?.s === 'axe' ? 9 : 5) + Math.floor(R() * 3); H.logs = (H.logs || 0) + n; this.noise(p, 12); S.remember(p, 'Cut firewood in the cold', .35); p.next = [() => { const s = S.find(p, S.homePlace(p), ['relax', 'sink', 'fridge']); return s ? S.go(p, s, { k: 'unpack', min: 2, doing: 'Carrying firewood home', on: 'Stacking the firewood' }) : false; }]; break; }
       case 'smash': H.burnt = (H.burnt || 0) + 1; H.logs = (H.logs || 0) + 3; S.remember(p, 'Broke up the furniture to burn', .6); this.once('furniture', `${p.name} is burning the furniture to stay warm`, p.id); break;
       case 'warm': p.chill = clamp((p.chill || 0) - .25); p.needs.lonely = clamp((p.needs.lonely || 0) - .1); break;
     }
